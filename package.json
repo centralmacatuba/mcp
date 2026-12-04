@@ -91,7 +91,8 @@
     "vite-plugin-singlefile": "^2.3.0",
     "@changesets/cli": "^2.31.1",
     "vitepress": "1.6.4",
-    "@modelcontextprotocol/client": "^2.4.0"
+    "@modelcontextprotocol/client": "^2.4.0",
+    "pkg-pr-new": "0.0.95"
   },
   "mcpName": "io.qzz.centralmacatuba/mcp"
 }
