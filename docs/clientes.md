@@ -9,11 +9,13 @@ Depois que `@centralmacatuba/mcp` estiver publicado e `@centralmacatuba/api` est
   "mcpServers": {
     "centralmacatuba": {
       "command": "npx",
-      "args": ["-y", "@centralmacatuba/mcp", "--transport", "stdio"]
+      "args": ["--yes", "--package", "@centralmacatuba/mcp", "centralmacatuba-mcp", "--transport", "stdio"]
     }
   }
 }
 ```
+
+O executável principal é `centralmacatuba-mcp`; `cm-mcp` é um alias equivalente. A seleção explícita do executável com `npx --package` evita ambiguidade entre os dois binários publicados.
 
 O processo usa o gateway público padrão. Não são necessárias chaves privadas ou credenciais internas.
 
