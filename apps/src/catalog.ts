@@ -90,12 +90,25 @@ function setStatus(message: string, state: "idle" | "success" | "error" = "idle"
  * Uses structured content when present, otherwise returns the response itself.
  * Throws for tool error responses, using their text content or a fallback message.
  */
-function extractPayload(response: any): unknown {
-  if (response?.isError) {
-    const message = response.content?.filter((item: any) => item.type === "text").map((item: any) => item.text).join("\n");
-    throw new Error(message || "A ferramenta retornou um erro.");
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readTextContent(content: unknown): string {
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter(isRecord)
+    .filter((item) => item.type === "text" && typeof item.text === "string")
+    .map((item) => item.text as string)
+    .join("\\n");
+}
+
+function extractPayload(response: unknown): unknown {
+  const record = isRecord(response) ? response : undefined;
+  if (record?.isError === true) {
+    throw new Error(readTextContent(record.content) || "A ferramenta retornou um erro.");
   }
-  return response?.structuredContent ?? response;
+  return record && record.structuredContent !== undefined ? record.structuredContent : response;
 }
 
 /**
@@ -156,18 +169,27 @@ function renderValue(value: unknown, depth = 0): HTMLElement {
 }
 
 /** Updates the pagination summary when the endpoint returns body pagination metadata. */
-function updatePagination(payload: any): void {
+function updatePagination(metadataSource: unknown, payload: unknown): void {
   if (!supportsPagination || !pageInput || !limitInput || !pageInfo || !previousButton || !nextButton) return;
-  const metadata = { ...(payload?.paginacao ?? {}), ...(payload?.pagination ?? {}) };
-  const currentPage = Number(metadata?.pagina ?? metadata?.page ?? pageInput.value);
-  const limit = Number(metadata?.limite ?? metadata?.limit ?? limitInput.value);
-  const total = metadata?.total;
-  const totalPages = metadata?.total_paginas ?? metadata?.totalPages;
-  const hasPrevious = metadata?.hasPreviousPage ?? currentPage > 1;
-  const hasNext = metadata?.hasNextPage ?? (typeof totalPages === "number" ? currentPage < totalPages : true);
+  const source = isRecord(metadataSource) ? metadataSource : {};
+  const body = isRecord(payload) ? payload : {};
+  const metadata = {
+    ...(isRecord(source.paginacao) ? source.paginacao : {}),
+    ...(isRecord(source.pagination) ? source.pagination : {}),
+    ...(isRecord(body.paginacao) ? body.paginacao : {}),
+    ...(isRecord(body.pagination) ? body.pagination : {})
+  };
+  const currentPage = Number(metadata.pagina ?? metadata.page ?? pageInput.value);
+  const limit = Number(metadata.limite ?? metadata.limit ?? limitInput.value);
+  const total = Number(metadata.total);
+  const totalPages = Number(metadata.total_paginas ?? metadata.totalPages);
+  const hasPrevious = metadata.hasPreviousPage === undefined ? currentPage > 1 : metadata.hasPreviousPage === true;
+  const hasNext = metadata.hasNextPage === undefined
+    ? Number.isFinite(totalPages) && totalPages > 0 ? currentPage < totalPages : true
+    : metadata.hasNextPage === true;
   pageInput.value = String(currentPage);
   if (Number.isFinite(limit) && limit > 0) limitInput.value = String(limit);
-  pageInfo.textContent = typeof total === "number" && typeof totalPages === "number"
+  pageInfo.textContent = Number.isFinite(total) && Number.isFinite(totalPages) && totalPages > 0
     ? `Página ${currentPage} de ${totalPages} · ${total} registros`
     : `Página ${currentPage} · ${limit} itens por página`;
   previousButton.disabled = !hasPrevious;
@@ -177,16 +199,19 @@ function updatePagination(payload: any): void {
 /** Renders the API collection and keeps pagination metadata visible without discarding the raw response. */
 function render(response: unknown): void {
   if (!results) return;
-  const structured = extractPayload(response) as any;
-  const payload = structured && typeof structured === "object" && !Array.isArray(structured) && Object.hasOwn(structured, "result")
+  const structured = extractPayload(response);
+  const payload = isRecord(structured) && Object.hasOwn(structured, "result")
     ? structured.result
     : structured;
-  const collection = payload && typeof payload === "object" && !Array.isArray(payload)
-    ? ["data", "dados", "itens", "eventos", "alertas", "registros", "noticias", "pontos", "informacoes", "items", "results"].map((key) => payload[key]).find(Array.isArray) ?? payload
+  const payloadRecord = isRecord(payload) ? payload : undefined;
+  const collection = payloadRecord
+    ? ["data", "dados", "itens", "eventos", "alertas", "registros", "noticias", "pontos", "informacoes", "items", "results"]
+        .map((key) => payloadRecord[key])
+        .find(Array.isArray) ?? payload
     : payload;
   results.replaceChildren(renderValue(collection));
   if (raw) raw.textContent = JSON.stringify(structured, null, 2) ?? String(structured);
-  updatePagination(payload);
+  updatePagination(structured, payload);
   setStatus("Consulta concluída.", "success");
 }
 
@@ -224,7 +249,8 @@ async function runTool(): Promise<void> {
 
 const verifyButton = document.querySelector<HTMLButtonElement>("#verify");
 const verifySlug = document.querySelector<HTMLInputElement>("#slug");
-verifyButton?.addEventListener("click", async () => {
+verifyButton?.addEventListener("click", () => {
+  void (async () => {
   const slug = verifySlug?.value.trim();
   if (!slug) {
     setStatus("Informe o slug do curso para consultar.", "error");
@@ -241,6 +267,7 @@ verifyButton?.addEventListener("click", async () => {
   } finally {
     verifyButton.disabled = false;
   }
+  })().catch(() => setStatus("Não foi possível consultar o curso. Verifique o slug e tente novamente.", "error"));
 });
 
 previousButton?.addEventListener("click", () => {
