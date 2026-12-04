@@ -38,8 +38,9 @@ jobs:
 
       - name: Verify published API SDK dependency
         run: |
-          if ! npm view @centralmacatuba/api@0.1.0 version; then
-            echo "::error::@centralmacatuba/api@0.1.0 is not available from the npm registry. Publish the compatible API SDK version before synchronizing this lockfile."
+          SDK_VERSION="$(node -p "require('./package.json').dependencies['@centralmacatuba/api']")"
+          if ! npm view "@centralmacatuba/api@${SDK_VERSION}" version; then
+            echo "::error::@centralmacatuba/api@${SDK_VERSION} is not available from the npm registry. Publish the compatible API SDK version before synchronizing this lockfile."
             exit 1
           fi
 
