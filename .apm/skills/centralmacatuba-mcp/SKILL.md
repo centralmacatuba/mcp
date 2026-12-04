@@ -16,13 +16,13 @@ These are two implementations of the Central Macatuba - MCP service, not separat
 
 ## Selection guidance
 
-- Prefer the TypeScript STDIO server for local use after `@centralmacatuba/mcp@0.1.0` is published and available from npm.
+- Prefer the TypeScript STDIO server only after both `@centralmacatuba/api@0.1.0` and `@centralmacatuba/mcp@0.1.0` have been published and are available from npm. The MCP package depends on the API SDK, so publishing the MCP package alone is not sufficient.
 - Use the PHP Streamable HTTP server when the local package is not installed or when a remote connection is preferable.
 - Do not assume every tool has identical output formats across implementations. In particular, calendar generation has implementation-specific output formats; inspect the selected tool's schema and result.
 - Use only the public operations exposed by the servers. Do not attempt to access private or administrative APIs, secrets, or internal infrastructure.
 
 ## Availability
 
-The local STDIO entry requires Node.js and the npm package `@centralmacatuba/mcp@0.1.0`. The APM manifest configures the command; the npm release must exist before the local server can start.
+The local STDIO entry requires Node.js, `@centralmacatuba/api@0.1.0`, and `@centralmacatuba/mcp@0.1.0` to be published and available from npm. Publish the API SDK first, then the MCP package. The APM manifest configures the command; it does not publish either dependency.
 
 The remote PHP entry requires network access to the production endpoint. No private API key is declared by this package.
