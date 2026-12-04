@@ -13,7 +13,9 @@ dependencies:
       command: npx
       args:
         - --yes
+        - --package
         - "@centralmacatuba/mcp@0.1.0"
+        - centralmacatuba-mcp
         - --transport
         - stdio
     - name: centralmacatuba-mcp-php
