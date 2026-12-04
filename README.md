@@ -92,7 +92,7 @@ Consulte [configuração de clientes](docs/clientes.md) para exemplos de conexã
 
 ## MCP Apps
 
-As interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são associadas às ferramentas correspondentes: Tempo, Serviços, Mapa, Jornal, Informações, Cursos, SOS, Calendário, Novidades, Docs, Jogos e Streaming. Cada interface é empacotada em um HTML autocontido, sem depender de CDN em tempo de execução. Clientes compatíveis recebem uma experiência interativa; clientes sem suporte a Apps continuam recebendo conteúdo textual e `structuredContent` das ferramentas.
+As interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são associadas às ferramentas correspondentes: Tempo, Serviços, Mapa, Jornal, Informações, Cursos, SOS, Calendário, Novidades, Docs, Jogos e Streaming. Cada interface é empacotada em um HTML autocontido, sem depender de CDN em tempo de execução. Clientes compatíveis recebem uma experiência interativa; clientes sem suporte a Apps continuam recebendo conteúdo textual e `structuredContent` das ferramentas. A exceção são os formatos binários de `calendario.gerar`: PDF é retornado como conteúdo `resource` com `blob` em base64, e PNG como conteúdo `image` e também como `resource`; esses arquivos não são duplicados em texto nem em `structuredContent`, portanto clientes que dependem exclusivamente desses campos não receberão o arquivo.
 
 ## Transporte e migração
 
