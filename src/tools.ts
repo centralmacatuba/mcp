@@ -10,7 +10,7 @@ const MAX_TOOL_OUTPUT_CHARS = 100_000;
 const MAX_BINARY_OUTPUT_BYTES = 8 * 1024 * 1024;
 type ToolQuery = Record<string, string | number | boolean | Array<string | number | boolean>>;
 
-const queryInput = (schema: z.ZodType<any>) => schema as z.ZodObject<any>;
+const queryInput = <T extends z.ZodObject<z.ZodRawShape>>(schema: T): T => schema;
 const noInput = z.object({});
 const pagination = {
   page: z.number().int().min(1).optional(),
@@ -127,7 +127,7 @@ interface ToolDefinition {
   title: string;
   description: string;
   endpoint: PublicEndpoint;
-  inputSchema: z.ZodObject<any>;
+  inputSchema: z.ZodObject<z.ZodRawShape>;
   fixedQuery?: ToolQuery;
   appUri?: AppResourceUri;
   requestHeaders?: (args: ToolQuery) => HeadersInit | undefined;
