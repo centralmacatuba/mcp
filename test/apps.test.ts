@@ -43,6 +43,24 @@ describe("MCP App resources", () => {
     }
   });
 
+
+  it("keeps hidden controls hidden and registers initial-result handlers before connecting", async () => {
+    const interactiveApps = APP_RESOURCES.filter((app) =>
+      ["calendario.html", "novidades.html", "servicos/docs.html", "servicos/jogos.html", "servicos/streaming.html"].includes(app.file)
+    );
+    expect(interactiveApps).toHaveLength(5);
+    for (const app of interactiveApps) {
+      const html = await readAppHtml(app.file);
+      expect(html).toContain("*[hidden]{display:none!important}");
+      const handlerIndex = html.indexOf("app.ontoolresult=");
+      const connectIndex = html.indexOf("await app.connect()");
+      expect(handlerIndex).toBeGreaterThan(-1);
+      expect(connectIndex).toBeGreaterThan(handlerIndex);
+    }
+    const games = await readAppHtml("servicos/jogos.html");
+    expect(games).toContain('a.tool==="servicos_jogos.verificar"&&!term.value.trim()');
+  });
+
   it("rejects file names outside the registered resource allowlist", async () => {
     await expect(readAppHtml("../README.md")).rejects.toThrow(/não pertence à lista/);
   });
