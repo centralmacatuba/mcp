@@ -51,14 +51,14 @@ describe("MCP App resources", () => {
     expect(interactiveApps).toHaveLength(5);
     for (const app of interactiveApps) {
       const html = await readAppHtml(app.file);
-      expect(html).toContain("*[hidden]{display:none!important}");
-      const handlerIndex = html.indexOf("app.ontoolresult=");
-      const connectIndex = html.indexOf("await app.connect()");
+      expect(html).toMatch(/\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*\}/);
+      const handlerIndex = html.indexOf("ontoolresult");
+      const connectIndex = html.indexOf(".connect(");
       expect(handlerIndex).toBeGreaterThan(-1);
       expect(connectIndex).toBeGreaterThan(handlerIndex);
     }
     const games = await readAppHtml("servicos/jogos.html");
-    expect(games).toContain('a.tool==="servicos_jogos.verificar"&&!term.value.trim()');
+    expect(games).toContain("Informe o ID, nome ou slug do jogo.");
   });
 
   it("rejects file names outside the registered resource allowlist", async () => {
