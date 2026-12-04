@@ -4,6 +4,15 @@ Este documento descreve as ferramentas disponibilizadas pelo servidor e como ela
 
 A regra de implementação é simples: cada ferramenta só pode chamar operações presentes no SDK público. O servidor MCP não implementa clientes HTTP paralelos, não aceita URLs arbitrárias e não inclui operações administrativas.
 
+## SDK e validação de compatibilidade
+
+O MCP declara a dependência exata `@centralmacatuba/api@0.1.0`. A integração não duplica a camada HTTP: usa `CentralMacatubaSDK`, `request()` e `requestWithMetadata()` do SDK, incluindo os tipos `PublicEndpoint` e a allowlist pública.
+
+A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI constrói o SDK a partir de uma referência Git imutável enquanto valida o MCP em desenvolvimento; quando a versão declarada estiver disponível no npm, também instala e testa o pacote publicado.
+
+O lockfile pnpm deve ser sincronizado somente depois que a versão exata do SDK declarada em `package.json` estiver publicada. O workflow manual `Sync pnpm lockfile` verifica essa versão, gera o lockfile e confirma a instalação com `--frozen-lockfile`.
+
+
 ## Ferramentas e operações públicas
 
 | Ferramenta MCP | Operação do SDK | Observações |
