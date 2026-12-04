@@ -5,6 +5,7 @@
 <title>Streaming - Serviços Macatuba</title>
 <style>
 :root{color-scheme:light dark;font:15px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;padding:clamp(16px,4vw,28px);background:var(--color-background,#fff);color:var(--color-text,#202124)}main{max-width:1000px;margin:auto}header{margin-bottom:20px}h1{font-size:1.55rem;margin:0 0 6px}p,.hint{color:var(--color-text-secondary,#666)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:18px 0}.field{display:grid;gap:4px;flex:1;min-width:150px}label{font-size:.9rem}button,select,input{font:inherit;border-radius:9px;padding:10px 13px;border:1px solid var(--color-border,#aaa)}button{cursor:pointer;background:var(--color-primary,#2459a6);color:white;border:0}button:disabled{opacity:.55;cursor:wait}select,input{width:100%;background:var(--color-background,#fff);color:inherit}.status{padding:10px 12px;border-radius:8px;background:var(--color-secondary-background,#eee);margin:12px 0}#results{display:grid;gap:10px}.item{padding:14px;border:1px solid var(--color-border,#ccc);border-radius:10px;overflow-wrap:anywhere}.item h2{font-size:1rem;margin:0 0 6px}.item p{margin:4px 0}.muted{font-size:.85rem;color:var(--color-text-secondary,#777)}details{margin-top:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}.actions{display:flex;gap:10px;flex-wrap:wrap}
+*[hidden]{display:none!important}
 </style>
 </head>
 <body><main data-mcp-app data-app-name="Streaming - Serviços Macatuba" data-tool="servicos_streaming.pesquisar">
@@ -42,6 +43,7 @@ type.addEventListener("change",updateFilters);
 form.addEventListener("submit",event=>{event.preventDefault();const args={tipo:type.value};if(term.value.trim())args.p=term.value.trim();if(filter.value)args.filtro=filter.value;callTool(SEARCH_TOOL,args,"Pesquisando catálogo de "+type.options[type.selectedIndex].text.toLowerCase()+"…")});
 live.addEventListener("click",()=>callTool(LIVE_TOOL,{},"Consultando transmissões ao vivo e agendadas…"));
 app.onhostcontextchanged=ctx=>{if(ctx?.theme)applyDocumentTheme(ctx.theme)};
+app.ontoolresult=response=>{try{raw.textContent=JSON.stringify(response,null,2);render(response);showPagination(response);status.textContent="Consulta concluída."}catch{status.textContent="A ferramenta retornou uma resposta inválida."}};
 try{await app.connect();status.textContent="Conectado. Escolha uma categoria ou consulte as transmissões ao vivo."}catch(error){status.textContent="Este host não concluiu a conexão MCP Apps. Use as ferramentas textuais do servidor."}
 updateFilters();
 </script></body></html>
