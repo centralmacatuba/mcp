@@ -52,8 +52,8 @@ describe("MCP App resources", () => {
     for (const app of interactiveApps) {
       const html = await readAppHtml(app.file);
       expect(html).toMatch(/\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*\}/);
-      const handlerIndex = html.indexOf("ontoolresult");
-      const connectIndex = html.indexOf(".connect(");
+      const handlerIndex = html.lastIndexOf("ontoolresult");
+      const connectIndex = html.lastIndexOf(".connect(");
       expect(handlerIndex).toBeGreaterThan(-1);
       expect(connectIndex).toBeGreaterThan(handlerIndex);
     }
