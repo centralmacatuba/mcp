@@ -7,11 +7,13 @@ A configuração exata depende do cliente MCP utilizado. Depois que o pacote est
   "mcpServers": {
     "centralmacatuba": {
       "command": "npx",
-      "args": ["--yes", "@centralmacatuba/mcp", "--transport", "stdio"]
+      "args": ["--yes", "--package", "@centralmacatuba/mcp", "centralmacatuba-mcp", "--transport", "stdio"]
     }
   }
 }
 ```
+
+O binário principal é `centralmacatuba-mcp`; `cm-mcp` é um alias para o mesmo CLI. Para uma instalação global/local do pacote, ambos podem ser executados diretamente.
 
 Enquanto o pacote não estiver publicado, use o clone local já compilado:
 
