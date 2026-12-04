@@ -30,7 +30,7 @@ describe("APM marketplace package", () => {
       registry: false,
       transport: "stdio",
       command: "npx",
-      args: ["--yes", "@centralmacatuba/mcp@0.1.0", "--transport", "stdio"]
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.0", "centralmacatuba-mcp", "--transport", "stdio"]
     });
 
     const remote = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp-php");
@@ -38,6 +38,14 @@ describe("APM marketplace package", () => {
       registry: false,
       transport: "streamable-http",
       url: "https://mcp.centralmacatuba.qzz.io/mcp"
+    });
+  });
+
+  it("documents the primary executable and its alias", () => {
+    const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { bin: Record<string, string> };
+    expect(pkg.bin).toEqual({
+      "centralmacatuba-mcp": "./dist/cli.js",
+      "cm-mcp": "./dist/cli.js"
     });
   });
 
@@ -54,5 +62,6 @@ describe("APM marketplace package", () => {
     expect(skill).toContain("two implementations");
     expect(skill).toContain("implementation-specific output formats");
     expect(readme).toContain("escolha uma por operação");
+    expect(readme).toContain("cm-mcp");
   });
 });
