@@ -1,0 +1,22 @@
+name: centralmacatuba-mcp
+version: 0.1.0
+description: Connect AI agents to Central Macatuba public services through the local TypeScript MCP server or the production PHP MCP endpoint.
+author: Desenvolvedor EE (Dev EE)
+license: MIT
+type: skill
+
+dependencies:
+  mcp:
+    - name: centralmacatuba-mcp
+      registry: false
+      transport: stdio
+      command: npx
+      args:
+        - --yes
+        - "@centralmacatuba/mcp@0.1.0"
+        - --transport
+        - stdio
+    - name: centralmacatuba-mcp-php
+      registry: false
+      transport: streamable-http
+      url: https://mcp.centralmacatuba.qzz.io/mcp
