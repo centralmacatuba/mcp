@@ -76,6 +76,15 @@ As duas implementações mantêm ciclos internos de desenvolvimento próprios; o
 
 Após a publicação no MCP Registry oficial, a descoberta por catálogos downstream, incluindo o GitHub MCP Registry, depende da sincronização e dos critérios próprios desses catálogos. A documentação do GitHub também orienta solicitar a inclusão pelo canal `partnerships@github.com`; a publicação no registro oficial, isoladamente, não deve ser tratada como confirmação de listagem no catálogo GitHub.
 
+## APM e Agent Marketplace
+
+O repositório inclui um manifesto APM e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
+
+- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado por `npx` somente depois que `@centralmacatuba/api@0.1.0` e `@centralmacatuba/mcp@0.1.0` estiverem publicados e disponíveis no npm. Publique primeiro o SDK da API e depois o pacote MCP, pois o segundo depende do primeiro.
+- `centralmacatuba-mcp-php`: implementação PHP de produção via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
+
+Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas implementações têm ferramentas sobrepostas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
+
 ## Documentação
 
 A documentação completa está em [docs.mcp.centralmacatuba.qzz.io](https://docs.mcp.centralmacatuba.qzz.io/), com guias de instalação, configuração, transportes, desenvolvimento, referência de ferramentas e MCP Apps. Para executar localmente: `pnpm docs:dev`; para validar e gerar o site: `pnpm docs:test` e `pnpm docs:build`.
