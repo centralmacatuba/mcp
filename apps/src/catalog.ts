@@ -267,7 +267,9 @@ verifyButton?.addEventListener("click", () => {
   } finally {
     verifyButton.disabled = false;
   }
-  })().catch(() => setStatus("Não foi possível consultar o curso. Verifique o slug e tente novamente.", "error"));
+  })().catch(() => {
+    setStatus("Não foi possível consultar o curso. Verifique o slug e tente novamente.", "error");
+  });
 });
 
 previousButton?.addEventListener("click", () => {
