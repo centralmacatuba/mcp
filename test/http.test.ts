@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
     allowedHosts: new Set(["localhost", "::1"]),
     allowedOrigins: new Set(["https://client.example"])
   },
-  callback: undefined as undefined | ((request: unknown, response: unknown) => Promise<void>),
+  callback: undefined as undefined | ((request: unknown, response: unknown) => void | Promise<void>),
   listen: vi.fn(),
   connect: vi.fn(),
   handleRequest: vi.fn(),
@@ -111,8 +111,30 @@ describe("HTTP transport request guards", () => {
     expect((await send({ headers: { host: "localhost", origin: "https://evil.example" } })).response.status).toBe(403);
     const { response } = await send({ method: "PUT" });
     expect(response.status).toBe(405);
-    expect(response.headers.allow).toBe("GET, POST, DELETE");
+    expect(response.headers.allow).toBe("GET, POST, DELETE, OPTIONS");
     expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it("answers CORS preflight for an explicitly allowed browser origin", async () => {
+    const { response } = await send({
+      method: "OPTIONS",
+      headers: {
+        host: "localhost",
+        origin: "https://client.example",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type,mcp-protocol-version"
+      }
+    });
+    expect(response.status).toBe(204);
+    expect(response.headers).toMatchObject({
+      "access-control-allow-origin": "https://client.example",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "authorization, content-type, last-event-id, mcp-protocol-version, mcp-session-id",
+      "access-control-expose-headers": "mcp-protocol-version, mcp-session-id",
+      vary: "Origin"
+    });
+    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(mocks.handleRequest).not.toHaveBeenCalled();
   });
 
   it.each(["GET", "POST", "DELETE"])("dispatches %s with normalized IPv6 host and allowed origin", async (method) => {
