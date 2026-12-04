@@ -38,7 +38,8 @@
     }
   },
   "bin": {
-    "centralmacatuba-mcp": "./dist/cli.js"
+    "centralmacatuba-mcp": "./dist/cli.js",
+    "cm-mcp": "./dist/cli.js"
   },
   "files": [
     "dist",
