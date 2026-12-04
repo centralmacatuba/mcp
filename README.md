@@ -41,7 +41,7 @@ A instalação completa e a validação de integração dependem de `@centralmac
 STDIO (padrão para clientes MCP locais):
 
 ```bash
-npx @centralmacatuba/mcp --transport stdio
+npx --yes --package @centralmacatuba/mcp centralmacatuba-mcp --transport stdio
 ```
 
 Streamable HTTP:
@@ -68,7 +68,7 @@ Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço
 
 ## Distribuição e MCP Registry
 
-O pacote local e o servidor remoto PHP são modalidades de distribuição do servidor Central Macatuba MCP e compartilham o identificador oficial `io.qzz.centralmacatuba/mcp`. O arquivo [`server.json`](./server.json) descreve a distribuição híbrida: instalação npm via STDIO e conexão remota Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`. O pacote declara o mesmo identificador em `mcpName` para comprovar a propriedade do pacote npm no MCP Registry.
+O executável principal instalado pelo pacote é `centralmacatuba-mcp`; `cm-mcp` é um alias para o mesmo comando. Ambos aceitam `--transport stdio` (padrão) e `--transport http`. O pacote local e o servidor remoto PHP são modalidades de distribuição do servidor Central Macatuba MCP e compartilham o identificador oficial `io.qzz.centralmacatuba/mcp`. O arquivo [`server.json`](./server.json) descreve a distribuição híbrida: instalação npm via STDIO e conexão remota Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`. O pacote declara o mesmo identificador em `mcpName` para comprovar a propriedade do pacote npm no MCP Registry.
 
 A publicação do registro é executada pelo workflow `Publish MCP Registry` após a publicação da versão no npm (ou manualmente por `workflow_dispatch`). Configure o secret `MCP_DNS_PRIVATE_KEY` com a chave privada Ed25519 em hexadecimal de 64 caracteres, correspondente ao TXT DNS já publicado para `centralmacatuba.qzz.io`, e a variável de repositório `MCP_REGISTRY_PUBLISH_ENABLED=true` para habilitar o disparo automático após um release npm. A chave privada nunca deve ser versionada. A publicação não expõe o código PHP privado. O workflow também pode ser executado manualmente informando uma versão que já exista no npm.
 
@@ -80,7 +80,7 @@ Após a publicação no MCP Registry oficial, a descoberta por catálogos downst
 
 O repositório inclui um manifesto APM e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
 
-- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado por `npx` somente depois que `@centralmacatuba/api@0.1.0` e `@centralmacatuba/mcp@0.1.0` estiverem publicados e disponíveis no npm. Publique primeiro o SDK da API e depois o pacote MCP, pois o segundo depende do primeiro.
+- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package`, somente depois que `@centralmacatuba/api@0.1.0` e `@centralmacatuba/mcp@0.1.0` estiverem publicados e disponíveis no npm. Publique primeiro o SDK da API e depois o pacote MCP, pois o segundo depende do primeiro.
 - `centralmacatuba-mcp-php`: implementação PHP de produção via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
 Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas implementações têm ferramentas sobrepostas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
