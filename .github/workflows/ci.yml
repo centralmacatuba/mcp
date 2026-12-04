@@ -130,15 +130,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if npm view @centralmacatuba/api@0.1.0 version >/dev/null 2>&1; then
-            echo "Validating against the published @centralmacatuba/api@0.1.0 package."
+          SDK_VERSION="$(node -p "require('./package.json').dependencies['@centralmacatuba/api']")"
+          if npm view "@centralmacatuba/api@${SDK_VERSION}" version >/dev/null 2>&1; then
+            echo "Validating against the published @centralmacatuba/api@${SDK_VERSION} package."
             pnpm install --no-frozen-lockfile
             pnpm typecheck
             pnpm test
             pnpm build
             pnpm test:package
           else
-            echo "::notice::Published SDK compatibility validation is deferred until @centralmacatuba/api@0.1.0 is available on npm."
+            echo "::notice::Published SDK compatibility validation is deferred until @centralmacatuba/api@${SDK_VERSION} is available on npm."
           fi
 
       - name: Validate npm package contents
