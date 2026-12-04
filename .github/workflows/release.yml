@@ -99,6 +99,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_REGISTRY: https://npm.pkg.github.com
+          CHANGESETS_PUBLISHED: ${{ steps.changesets.outputs.published }}
         shell: bash
         run: |
           set -euo pipefail
@@ -129,16 +130,34 @@ jobs:
             return 2
           }
 
-          if registry_has_version "$NPM_REGISTRY"; then
-            echo "${PACKAGE_NAME}@${PACKAGE_VERSION} is available on npm."
-          else
-            result=$?
-            if [[ "$result" -eq 1 ]]; then
-              echo "::notice::${PACKAGE_NAME}@${PACKAGE_VERSION} is not available on npm yet; skipping GitHub Packages."
-              exit 0
+          npm_attempts=1
+          if [[ "$CHANGESETS_PUBLISHED" == "true" ]]; then
+            npm_attempts=6
+          fi
+
+          npm_result=1
+          for ((attempt = 1; attempt <= npm_attempts; attempt++)); do
+            if registry_has_version "$NPM_REGISTRY"; then
+              npm_result=0
+              break
+            else
+              npm_result=$?
             fi
+            if [[ "$npm_result" -ne 1 || "$attempt" -eq "$npm_attempts" ]]; then
+              break
+            fi
+            echo "npm version is not visible yet (attempt $attempt/$npm_attempts); retrying in 10 seconds."
+            sleep 10
+          done
+
+          if [[ "$npm_result" -eq 0 ]]; then
+            echo "${PACKAGE_NAME}@${PACKAGE_VERSION} is available on npm."
+          elif [[ "$npm_result" -eq 1 ]]; then
+            echo "::notice::${PACKAGE_NAME}@${PACKAGE_VERSION} is not available on npm yet; skipping GitHub Packages."
+            exit 0
+          else
             echo "::error::Could not verify ${PACKAGE_NAME}@${PACKAGE_VERSION} on npm."
-            exit "$result"
+            exit "$npm_result"
           fi
 
           npm config set //npm.pkg.github.com/:_authToken "$NODE_AUTH_TOKEN" --location=user
