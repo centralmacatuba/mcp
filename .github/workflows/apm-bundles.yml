@@ -31,8 +31,22 @@ jobs:
           "$RUNNER_TEMP/apm-venv/bin/apm" --version | tee "$RUNNER_TEMP/apm-version.txt"
           grep -Fq "0.39.4" "$RUNNER_TEMP/apm-version.txt"
 
-      - name: Generate Claude MCP configuration
-        run: apm install --target claude
+      - name: Install local APM skill resources
+        run: apm install --only apm --target claude
+
+      - name: Validate authored MCP configuration
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const config = JSON.parse(fs.readFileSync(".mcp.json", "utf8"));
+          const servers = config.mcpServers ?? {};
+          const required = ["centralmacatuba-mcp", "centralmacatuba-mcp-php"];
+          const missing = required.filter((name) => !servers[name]);
+          if (missing.length) {
+            console.error("MCP servers missing from .mcp.json: " + missing.join(", "));
+            process.exit(1);
+          }
+          NODE
 
       - name: Build Claude plugin bundle
         shell: bash
