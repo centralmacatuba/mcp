@@ -138,10 +138,93 @@ jobs:
           publish: pnpm release
           commit: "chore: update package versions"
           title: "chore: update package versions"
-          createGithubReleases: true
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+
+      - name: Install pinned APM CLI
+        if: steps.changesets.outputs.published == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/apm-venv"
+          "$RUNNER_TEMP/apm-venv/bin/python" -m pip install --disable-pip-version-check "apm-cli==0.39.4"
+          echo "$RUNNER_TEMP/apm-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/apm-venv/bin/apm" --version | tee "$RUNNER_TEMP/apm-version.txt"
+          grep -Fq "0.39.4" "$RUNNER_TEMP/apm-version.txt"
+
+      - name: Install APM skill resources and resolve MCP declarations
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          apm install --only apm --target claude
+          apm install --only mcp --target copilot
+
+      - name: Validate authored Claude MCP configuration
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const config = JSON.parse(fs.readFileSync(".mcp.json", "utf8"));
+          const servers = config.mcpServers ?? {};
+          const required = ["centralmacatuba-mcp", "centralmacatuba-mcp-php"];
+          const missing = required.filter((name) => !servers[name]);
+          if (missing.length) throw new Error("Missing MCP servers: " + missing.join(", "));
+          NODE
+
+      - name: Build and validate APM release bundles
+        if: steps.changesets.outputs.published == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/apm-bundles"
+          mkdir -p "$OUT/claude" "$OUT/agent-plugin"
+          apm pack --format claude-plugin --archive --output "$OUT/claude"
+          mapfile -t claude_archives < <(find "$OUT/claude" -maxdepth 1 -type f -name '*.zip' -print)
+          [[ "${#claude_archives[@]}" -eq 1 ]] || { echo "::error::Expected one Claude plugin archive."; exit 1; }
+          mv "${claude_archives[0]}" "$OUT/centralmacatuba-mcp-claude-plugin.zip"
+          unzip -Z1 "$OUT/centralmacatuba-mcp-claude-plugin.zip" > "$RUNNER_TEMP/claude-files.txt"
+          grep -Fxq "plugin.json" "$RUNNER_TEMP/claude-files.txt"
+          grep -Fxq ".mcp.json" "$RUNNER_TEMP/claude-files.txt"
+          grep -Eq '(^|/)SKILL\.md$' "$RUNNER_TEMP/claude-files.txt"
+          unzip -p "$OUT/centralmacatuba-mcp-claude-plugin.zip" .mcp.json |
+            node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-php"]) if (!names.includes(n)) throw new Error("Missing Claude MCP server: "+n);'
+          apm pack --format agent-plugin --archive --output "$OUT/agent-plugin"
+          mapfile -t agent_archives < <(find "$OUT/agent-plugin" -maxdepth 1 -type f -name '*.zip' -print)
+          [[ "${#agent_archives[@]}" -eq 1 ]] || { echo "::error::Expected one Agent Plugin archive."; exit 1; }
+          mv "${agent_archives[0]}" "$OUT/centralmacatuba-mcp-agent-plugin.zip"
+          unzip -Z1 "$OUT/centralmacatuba-mcp-agent-plugin.zip" > "$RUNNER_TEMP/agent-plugin-files.txt"
+          grep -Fxq "plugin.json" "$RUNNER_TEMP/agent-plugin-files.txt"
+          grep -Fxq "mcp.json" "$RUNNER_TEMP/agent-plugin-files.txt"
+          grep -Eq '(^|/)SKILL\.md$' "$RUNNER_TEMP/agent-plugin-files.txt"
+          unzip -p "$OUT/centralmacatuba-mcp-agent-plugin.zip" mcp.json |
+            node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-php"]) if (!names.includes(n)) throw new Error("Missing Agent Plugin MCP server: "+n);'
+          (cd "$OUT" && sha256sum *.zip > SHA256SUMS.txt)
+
+      - name: Attach APM bundles to the version release
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          TITLE="@centralmacatuba/mcp v${VERSION}"
+          NOTES="$(printf 'Release assets include the Claude plugin and portable Agent Plugin bundles.\n\nAPM CLI: 0.39.4\nSource commit: %s\n\nThe archives contain plugin configuration and skill resources; they do not embed or publish the npm runtime.' "$GITHUB_SHA")"
+          OUT="$RUNNER_TEMP/apm-bundles"
+          mapfile -t assets < <(find "$OUT" -maxdepth 1 -type f \( -name '*.zip' -o -name 'SHA256SUMS.txt' \) -print)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
+            if [[ "$is_draft" != "true" ]]; then
+              echo "::error::Release $TAG is already published. Use the manual APM recovery workflow; immutable releases cannot accept additional assets."
+              exit 1
+            fi
+          else
+            gh release create "$TAG" --draft --verify-tag --title "$TITLE" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" "${assets[@]}" --clobber
+          gh release edit "$TAG" --draft=false
       - name: Dispatch MCP Registry publication
         if: steps.changesets.outputs.published == 'true' && vars.MCP_REGISTRY_PUBLISH_ENABLED == 'true'
         env:
