@@ -34,7 +34,7 @@ jobs:
       - name: Install local APM skill resources
         run: apm install --only apm --target claude
 
-      - name: Validate authored MCP configuration
+      - name: Validate authored Claude MCP configuration
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
@@ -47,6 +47,9 @@ jobs:
             process.exit(1);
           }
           NODE
+
+      - name: Resolve MCP declarations for portable Agent Plugin
+        run: apm install --only mcp --target copilot
 
       - name: Build Claude plugin bundle
         shell: bash
