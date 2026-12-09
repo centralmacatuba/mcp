@@ -137,13 +137,8 @@ O workflow manual **Build and publish APM bundles** instala os recursos locais d
 - **Claude plugin** (`centralmacatuba-mcp-claude-plugin.zip`): inclui o manifesto do plugin, a configuração Claude Code mantida em `.mcp.json` e os recursos da skill.
 - **Agent Plugin v1** (`centralmacatuba-mcp-agent-plugin.zip`): formato portátil para hosts compatíveis com Agent Plugins, com manifesto, configuração MCP resolvida pelo APM a partir de `apm.yml` e skill.
 
-Os arquivos ZIP e `SHA256SUMS.txt` são anexados a uma GitHub Release identificada por versão do pacote e SHA do commit (`apm-bundle-v<versão>-<sha>`). Execute o workflow manualmente depois de selecionar a revisão que deseja distribuir.
-
-Os bundles transportam configuração e recursos do plugin; **não incluem o runtime npm**. A instalação do servidor TypeScript continua dependendo da publicação independente de `@centralmacatuba/mcp` e de sua dependência `@centralmacatuba/api`. A geração dos bundles não publica nem altera versões no npm, não migra o endpoint PHP e não inclui credenciais.
-
-
-### Releases integrados
-
-O workflow oficial `Release` gera os dois bundles APM somente quando o Changesets confirma uma nova publicação npm. Os arquivos ZIP e `SHA256SUMS.txt` são anexados à mesma GitHub Release da versão (`v<versão>`); a release é criada como draft, recebe os artefatos validados e só então é publicada. Assim, não são criadas releases paralelas `apm-bundle-*`.
+Em cada nova versão publicada, o workflow oficial `Release` gera os dois bundles APM e os anexa à mesma GitHub Release da versão (`v<versão>`). A release é criada como draft, recebe os artefatos validados e só então é publicada; não são criadas releases paralelas `apm-bundle-*`.
 
 O workflow manual **Build and recover APM bundles** recebe uma versão já publicada, faz checkout da tag exata `v<versão>` e reconstrói os bundles para anexá-los à release correspondente. Ele serve para recuperação de falhas e republicação de assets. Releases imutáveis já publicadas não podem receber novos assets; nesses casos, a recuperação exige uma release substituta, não uma sobrescrita.
+
+Os bundles transportam configuração e recursos do plugin; **não incluem o runtime npm**. A instalação do servidor TypeScript continua dependendo da publicação independente de `@centralmacatuba/mcp` e de sua dependência `@centralmacatuba/api`. A geração dos bundles não publica nem altera versões no npm, não migra o endpoint PHP e não inclui credenciais.
