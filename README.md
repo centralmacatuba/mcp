@@ -132,7 +132,7 @@ MIT. Consulte [LICENSE](LICENSE).
 
 ## Bundles APM
 
-O workflow manual **Build and publish APM bundles** instala os recursos locais da skill, resolve as declarações MCP do manifesto para o formato Agent Plugin e gera dois formatos usando o APM CLI fixado em `0.39.4`. A configuração `.mcp.json` é a fonte explícita para o Claude plugin e deve permanecer alinhada aos dois servidores declarados em `apm.yml`.
+O pipeline de release e o workflow manual de recuperação usam o APM CLI fixado em `0.39.4` para instalar os recursos locais da skill, resolver as declarações MCP do manifesto para o formato Agent Plugin e gerar os dois bundles. A configuração `.mcp.json` é a fonte explícita para o Claude plugin e deve permanecer alinhada aos dois servidores declarados em `apm.yml`.
 
 - **Claude plugin** (`centralmacatuba-mcp-claude-plugin.zip`): inclui o manifesto do plugin, a configuração Claude Code mantida em `.mcp.json` e os recursos da skill.
 - **Agent Plugin v1** (`centralmacatuba-mcp-agent-plugin.zip`): formato portátil para hosts compatíveis com Agent Plugins, com manifesto, configuração MCP resolvida pelo APM a partir de `apm.yml` e skill.
