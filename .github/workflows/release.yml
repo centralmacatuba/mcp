@@ -236,7 +236,6 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           TAG="v${VERSION}"
           TITLE="@centralmacatuba/mcp v${VERSION}"
-          NOTES="$(printf 'Release assets include the Claude plugin and portable Agent Plugin bundles.\n\nAPM CLI: 0.39.4\nSource commit: %s\n\nThe archives contain plugin configuration and skill resources; they do not embed or publish the npm runtime.' "$GITHUB_SHA")"
           OUT="$RUNNER_TEMP/apm-bundles"
           mapfile -t assets < <(find "$OUT" -maxdepth 1 -type f \( -name '*.zip' -o -name 'SHA256SUMS.txt' \) -print)
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -246,7 +245,7 @@ jobs:
               exit 1
             fi
           else
-            gh release create "$TAG" --draft --verify-tag --title "$TITLE" --notes "$NOTES"
+            gh release create "$TAG" --draft --verify-tag --generate-notes --title "$TITLE"
           fi
           gh release upload "$TAG" "${assets[@]}" --clobber
           gh release edit "$TAG" --draft=false
