@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "centralmacatuba-mcp": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package",
+        "@centralmacatuba/mcp@0.1.0",
+        "centralmacatuba-mcp",
+        "--transport",
+        "stdio"
+      ]
+    },
+    "centralmacatuba-mcp-php": {
+      "type": "http",
+      "url": "https://mcp.centralmacatuba.qzz.io/mcp"
+    }
+  }
+}
