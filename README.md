@@ -129,3 +129,14 @@ O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servi
 A Central Macatuba é um projeto independente desenvolvido por **Desenvolvedor EE (Dev EE)**, sem relação ou vínculo institucional com a Prefeitura Municipal de Macatuba.
 
 MIT. Consulte [LICENSE](LICENSE).
+
+## Bundles APM
+
+O workflow manual **Build and publish APM bundles** instala os recursos locais da skill, resolve as declarações MCP do manifesto para o formato Agent Plugin e gera dois formatos usando o APM CLI fixado em `0.39.4`. A configuração `.mcp.json` é a fonte explícita para o Claude plugin e deve permanecer alinhada aos dois servidores declarados em `apm.yml`.
+
+- **Claude plugin** (`centralmacatuba-mcp-claude-plugin.zip`): inclui o manifesto do plugin, a configuração Claude Code mantida em `.mcp.json` e os recursos da skill.
+- **Agent Plugin v1** (`centralmacatuba-mcp-agent-plugin.zip`): formato portátil para hosts compatíveis com Agent Plugins, com manifesto, configuração MCP resolvida pelo APM a partir de `apm.yml` e skill.
+
+Os arquivos ZIP e `SHA256SUMS.txt` são anexados a uma GitHub Release identificada por versão do pacote e SHA do commit (`apm-bundle-v<versão>-<sha>`). Execute o workflow manualmente depois de selecionar a revisão que deseja distribuir.
+
+Os bundles transportam configuração e recursos do plugin; **não incluem o runtime npm**. A instalação do servidor TypeScript continua dependendo da publicação independente de `@centralmacatuba/mcp` e de sua dependência `@centralmacatuba/api`. A geração dos bundles não publica nem altera versões no npm, não migra o endpoint PHP e não inclui credenciais.
