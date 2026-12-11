@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [principal, feat/coveralls-coverage]
+    branches: [principal]
   pull_request:
   workflow_dispatch:
 
@@ -65,7 +65,9 @@ jobs:
         run: pnpm install --no-frozen-lockfile
 
       - name: Install matching Vitest V8 coverage provider
+        id: coverage-provider
         if: matrix.node-version == 22
+        continue-on-error: true
         run: |
           vitest_version="$(node -p 'require("./node_modules/vitest/package.json").version')"
           mkdir -p "$RUNNER_TEMP/vitest-coverage"
@@ -78,15 +80,15 @@ jobs:
         run: pnpm typecheck
 
       - name: Tests with coverage (Node.js 22)
-        if: matrix.node-version == 22
+        if: matrix.node-version == 22 && steps.coverage-provider.outcome == 'success'
         run: pnpm test --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.reporter=text --coverage.reportsDirectory=coverage --coverage.include='src/**' --coverage.include='apps/**' --coverage.reportOnFailure=true
 
       - name: Tests
-        if: matrix.node-version != 22
+        if: matrix.node-version != 22 || steps.coverage-provider.outcome != 'success'
         run: pnpm test
 
       - name: Upload coverage to Coveralls
-        if: always() && matrix.node-version == 22 && hashFiles('coverage/lcov.info') != ''
+        if: success() && matrix.node-version == 22 && steps.coverage-provider.outcome == 'success' && hashFiles('coverage/lcov.info') != ''
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
