@@ -40,14 +40,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout API SDK source
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          repository: centralmacatuba/api-sdk
-          ref: b5f0debfb96c2d8f9b2376001254b43634cafc83
-          path: api-sdk
-          persist-credentials: false
-
       - name: Setup pnpm
         uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
         with:
@@ -58,26 +50,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build local API SDK dependency
-        working-directory: api-sdk
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build
-
-      - name: Validate published dependency lockfile when available
-        run: |
-          if [ -f pnpm-lock.yaml ]; then
-            pnpm install --frozen-lockfile --ignore-scripts
-          else
-            echo "::notice::pnpm-lock.yaml will be generated after @centralmacatuba/api@0.1.0 is published."
-          fi
-
-      - name: Link in-development API SDK
-        run: |
-          node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.dependencies['@centralmacatuba/api']='file:./api-sdk';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')"
-
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Test documentation
         run: pnpm docs:test
