@@ -1,8 +1,8 @@
 name: Sync pnpm lockfile
 
 on:
-  # Manual execution only: run this after the public API SDK version declared
-  # in package.json is available from the npm registry.
+  # Manual execution only: regenerates pnpm-lock.yaml on the selected branch
+  # after dependency changes in package.json.
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
         run: |
           SDK_VERSION="$(node -p "require('./package.json').dependencies['@centralmacatuba/api']")"
           if ! npm view "@centralmacatuba/api@${SDK_VERSION}" version; then
-            echo "::error::@centralmacatuba/api@${SDK_VERSION} is not available from the npm registry. Publish the compatible API SDK version before synchronizing this lockfile."
+            echo "::error::@centralmacatuba/api@${SDK_VERSION} is not available from the npm registry."
             exit 1
           fi
 
