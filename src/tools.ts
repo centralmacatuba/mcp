@@ -61,7 +61,7 @@ const filterMap = queryInput(z.object({
 }).refine((value) => Object.entries(value).some(([key, item]) => key !== "page" && key !== "limit" && typeof item === "string" && item.trim().length > 0), "Informe ao menos um filtro."));
 const searchLinks = queryInput(z.object({ termo: text.optional(), ...pagination }));
 const verifyLinks = queryInput(z.object({
-  funcao: z.enum(["tudo", "uma", "pendentes"]).optional(),
+  funcao: z.enum(["tudo", "uma"]).optional(),
   id: positiveId.optional()
 }).refine((value) => value.funcao !== "uma" || value.id !== undefined, "Informe id quando funcao=uma."));
 const verifyItems = queryInput(z.object({
@@ -146,7 +146,7 @@ const tools: ToolDefinition[] = [
   { name: "jornal.obter", title: "Obter notícia", description: "Obtém uma notícia pública pelo ID.", endpoint: "/api/jornal/verificar", inputSchema: journalById, fixedQuery: { funcao: "uma" } },
   { name: "jornal.pesquisar", title: "Pesquisar no Jornal", description: "Pesquisa publicações no Jornal Macatuba. q é obrigatório; filtro restringe o campo pesquisado.", endpoint: "/api/jornal/pesquisar", inputSchema: searchJournal },
   { name: "links.pesquisar", title: "Pesquisar links", description: "Pesquisa links públicos catalogados pela Central Macatuba pelo termo informado.", endpoint: "/api/links/pesquisar", inputSchema: searchLinks },
-  { name: "links.verificar", title: "Verificar links", description: "Consulta links públicos ativos, um link por ID ou solicitações pendentes conforme a função informada.", endpoint: "/api/links/verificar", inputSchema: verifyLinks },
+  { name: "links.verificar", title: "Verificar links", description: "Consulta links públicos ativos ou um link por ID conforme a função informada. Solicitações pendentes são privadas, para moderação, e não são expostas publicamente.", endpoint: "/api/links/verificar", inputSchema: verifyLinks },
   { name: "mapa.listar", appUri: "ui://centralmacatuba/mapa", title: "Listar pontos do mapa", description: "Lista pontos e locais do Mapa Macatuba; aceita filtros opcionais por tipo, criador e verificação.", endpoint: "/api/mapa/verificar", inputSchema: mapList },
   { name: "mapa.filtrar", title: "Filtrar pontos do mapa", description: "Filtra pontos do mapa por tipo, criador ou estado de verificação. Informe ao menos um filtro.", endpoint: "/api/mapa/verificar", inputSchema: filterMap },
   { name: "mapa.pesquisar", title: "Pesquisar no mapa", description: "Pesquisa locais no Mapa Macatuba por q opcional, filtro e limites geográficos; aceita page e limit.", endpoint: "/api/mapa/pesquisar", inputSchema: searchMap },

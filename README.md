@@ -26,15 +26,13 @@ Este pacote não implementa uma segunda camada HTTP para os endpoints de dados. 
 - Node.js 20 ou superior.
 - pnpm 12.12.1 para desenvolvimento.
 - MCP TypeScript SDK v2 (`@modelcontextprotocol/server` e `@modelcontextprotocol/node`).
-- SDK `@centralmacatuba/api` compatível com `^0.1.0`.
+- SDK `@centralmacatuba/api@0.1.0` (dependência exata, já publicado no npm).
 
-Após a publicação dos dois pacotes:
+A versão a publicar deste pacote é a **0.1.0**; o SDK `@centralmacatuba/api@0.1.0` já está publicado no npm. Após a publicação do MCP:
 
 ```bash
-pnpm add @centralmacatuba/mcp
+pnpm add @centralmacatuba/mcp@0.1.0
 ```
-
-A instalação completa e a validação de integração dependem de `@centralmacatuba/api@^0.1.0` estar disponível no npm. Enquanto isso, a implementação pode ser desenvolvida em paralelo, mas não deve ser considerada pronta para release.
 
 ## Execução
 
@@ -80,7 +78,7 @@ Após a publicação no MCP Registry oficial, a descoberta por catálogos downst
 
 O repositório inclui um manifesto APM e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
 
-- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package`, somente depois que `@centralmacatuba/api@0.1.0` e `@centralmacatuba/mcp@0.1.0` estiverem publicados e disponíveis no npm. Publique primeiro o SDK da API e depois o pacote MCP, pois o segundo depende do primeiro.
+- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package`, somente depois que `@centralmacatuba/mcp@0.1.0` estiver publicado no npm (o SDK `@centralmacatuba/api@0.1.0` já está publicado).
 - `centralmacatuba-mcp-php`: implementação PHP de produção via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
 Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas implementações têm ferramentas sobrepostas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
@@ -122,7 +120,7 @@ pnpm build
 pnpm test:package
 ```
 
-O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servicos/{cursos,docs,jogos,streaming}.html`, seguindo a mesma hierarquia de diretórios e URIs do catálogo do projeto. O lockfile será versionado após a dependência pública `@centralmacatuba/api@^0.1.0` estar disponível no npm; o workflow manual de sincronização verifica essa condição antes de gerar o arquivo. O build compila o servidor e empacota as doze interfaces em `dist/apps/`.
+O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servicos/{cursos,docs,jogos,streaming}.html`, seguindo a mesma hierarquia de diretórios e URIs do catálogo do projeto. O `pnpm-lock.yaml` é versionado e a CI instala com `--frozen-lockfile`, resolvendo `@centralmacatuba/api@0.1.0` diretamente do npm. O build compila o servidor e empacota as doze interfaces em `dist/apps/`.
 
 ## Projeto e licença
 

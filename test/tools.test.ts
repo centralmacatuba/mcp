@@ -104,7 +104,7 @@ describe("public MCP tools", () => {
     expect(schema("sos.listar").safeParse({}).success).toBe(true);
     expect(schema("links.verificar").safeParse({ funcao: "tudo" }).success).toBe(true);
     expect(schema("links.verificar").safeParse({ funcao: "uma", id: 4 }).success).toBe(true);
-    expect(schema("links.verificar").safeParse({ funcao: "pendentes" }).success).toBe(true);
+    expect(schema("links.verificar").safeParse({ funcao: "pendentes" }).success).toBe(false);
     expect(schema("links.verificar").safeParse({ funcao: "uma" }).success).toBe(false);
     expect(schema("novidades.verificar").safeParse({ funcao: "uma", id: 4 }).success).toBe(true);
     expect(schema("novidades.verificar").safeParse({ funcao: "uma" }).success).toBe(false);

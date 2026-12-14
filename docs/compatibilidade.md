@@ -8,9 +8,9 @@ A regra de implementação é simples: cada ferramenta só pode chamar operaçõ
 
 O MCP declara a dependência exata `@centralmacatuba/api@0.1.0`. A integração não duplica a camada HTTP: usa `CentralMacatubaSDK`, `request()` e `requestWithMetadata()` do SDK, incluindo os tipos `PublicEndpoint` e a allowlist pública.
 
-A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI constrói o SDK a partir de uma referência Git imutável enquanto valida o MCP em desenvolvimento; quando a versão declarada estiver disponível no npm, também instala e testa o pacote publicado.
+A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI instala `@centralmacatuba/api@0.1.0` diretamente do npm, com o lockfile versionado em modo frozen.
 
-O lockfile pnpm deve ser sincronizado somente depois que a versão exata do SDK declarada em `package.json` estiver publicada. O workflow manual `Sync pnpm lockfile` verifica essa versão, gera o lockfile e confirma a instalação com `--frozen-lockfile`.
+O `pnpm-lock.yaml` é versionado; ao atualizar dependências, regenere-o e confirme a instalação com `--frozen-lockfile` (o workflow manual `Sync pnpm lockfile` continua disponível para isso).
 
 
 ## Ferramentas e operações públicas
@@ -29,7 +29,7 @@ O lockfile pnpm deve ser sincronizado somente depois que a versão exata do SDK 
 | `jornal.obter` | `jornal.verificar({ funcao: "uma", id })` | Exige id positivo |
 | `jornal.pesquisar` | `jornal.pesquisar()` | Exige `q`; filtro opcional |
 | `links.pesquisar` | `links.pesquisar()` | Termo opcional |
-| `links.verificar` | `links.verificar()` | Consulta links ativos, um link por id ou solicitações pendentes conforme `funcao`; exige id quando `funcao=uma`. |
+| `links.verificar` | `links.verificar()` | Consulta links ativos ou um link por id conforme `funcao`; exige id quando `funcao=uma`. Solicitações pendentes não são expostas publicamente. |
 | `mapa.listar` | `mapa.verificar()` | Lista pontos; aceita filtros opcionais |
 | `mapa.filtrar` | `mapa.verificar()` | Exige pelo menos um filtro |
 | `mapa.pesquisar` | `mapa.pesquisar()` | Aceita `q` opcional ou os quatro limites geográficos; `zoom` controla o limite padrão quando `limit` é omitido. |
@@ -88,7 +88,7 @@ A ferramenta `mapa.pesquisar` segue o contrato atualizado: `q` é opcional (quan
 
 A ferramenta `paginas.verificar` requer um id explícito no servidor MCP. O contexto HTTP de um cliente MCP não é o mesmo contexto de Host/path de um navegador, portanto o servidor não tenta inferir a página atual do cliente.
 
-A ferramenta `links.verificar` acompanha o enum público `funcao=tudo|uma|pendentes`; a função `uma` exige um id. A consulta de pendentes é encaminhada somente pela rota pública documentada no OpenAPI.
+A ferramenta `links.verificar` acompanha o enum público `funcao=tudo|uma`; a função `uma` exige um id. Solicitações pendentes (`funcao=pendentes`) são privadas, para moderação, e o gateway público as bloqueia — por isso não fazem parte do schema.
 
 As funções `uma` de `novidades.verificar` e `servicos_streaming.verificar` também exigem id explícito.
 

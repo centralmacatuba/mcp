@@ -41,6 +41,20 @@ describe("APM marketplace package", () => {
     });
   });
 
+  it("keeps the 0.1.0 release version in sync across manifests", async () => {
+    const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { version: string };
+    const server = JSON.parse(readFileSync(resolve(root, "server.json"), "utf8")) as {
+      version: string;
+      packages: Array<{ version: string }>;
+    };
+    const { PACKAGE_VERSION } = await import("../src/version.js");
+    expect(pkg.version).toBe("0.1.0");
+    expect(manifest.version).toBe(pkg.version);
+    expect(server.version).toBe(pkg.version);
+    expect(server.packages[0]?.version).toBe(pkg.version);
+    expect(PACKAGE_VERSION).toBe(pkg.version);
+  });
+
   it("documents the primary executable and its alias", () => {
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { bin: Record<string, string> };
     expect(pkg.bin).toEqual({
