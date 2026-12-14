@@ -1,0 +1,15 @@
+# @centralmacatuba/mcp
+
+## 0.1.0
+
+Primeira versão publicada do servidor MCP TypeScript da Central Macatuba.
+
+### Minor Changes
+
+- Adiciona cinco interfaces MCP Apps: Calendário, Novidades, Docs, Jogos e Streaming, com recursos UI e ferramentas associadas, totalizando doze interfaces autocontidas.
+
+### Patch Changes
+
+- Alinha as ferramentas e interfaces MCP ao OpenAPI público 1.1.2, incluindo listagem paginada de Serviços, validação de filtros geográficos e por categoria, controles de paginação nos MCP Apps e consentimento SOS pelo cabeçalho HTTP. A função `pendentes` de `links.verificar` não é exposta: solicitações pendentes são privadas, para moderação.
+- Adiciona suporte a respostas PDF e PNG na ferramenta `calendario.gerar`.
+- Publica sobre o SDK `@centralmacatuba/api@0.1.0` já disponível no npm, com `pnpm-lock.yaml` versionado e instalação frozen na CI.
