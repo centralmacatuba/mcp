@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -34,9 +34,6 @@ jobs:
       - name: Install local APM skill resources
         run: apm install --only apm --target claude
 
-      - name: Resolve MCP declarations for portable Agent Plugin
-        run: apm install --only mcp --target copilot
-
       - name: Validate authored Claude MCP configuration
         run: |
           node --input-type=module <<'NODE'
@@ -51,6 +48,13 @@ jobs:
           }
           NODE
 
+      - name: Resolve MCP declarations for portable Agent Plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv .mcp.json "$RUNNER_TEMP/authored.mcp.json"
+          apm install --only mcp --target copilot --no-frozen
+
       - name: Build Claude plugin bundle
         shell: bash
         run: |
@@ -64,10 +68,10 @@ jobs:
           fi
           mv "${archives[0]}" "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-claude-plugin.zip"
           unzip -Z1 "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-claude-plugin.zip" > "$RUNNER_TEMP/claude-files.txt"
-          grep -Fxq "plugin.json" "$RUNNER_TEMP/claude-files.txt"
-          grep -Fxq ".mcp.json" "$RUNNER_TEMP/claude-files.txt"
+          grep -Eq '(^|/)plugin\.json$' "$RUNNER_TEMP/claude-files.txt"
+          grep -Eq '(^|/)\.mcp\.json$' "$RUNNER_TEMP/claude-files.txt"
           grep -Eq '(^|/)SKILL\.md$' "$RUNNER_TEMP/claude-files.txt"
-          unzip -p "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-claude-plugin.zip" .mcp.json |
+          unzip -p "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-claude-plugin.zip" '*/.mcp.json' |
             node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-php"]) if (!names.includes(n)) throw new Error("Missing Claude MCP server: "+n);'
 
       - name: Build portable Agent Plugin bundle
@@ -83,10 +87,10 @@ jobs:
           fi
           mv "${archives[0]}" "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-agent-plugin.zip"
           unzip -Z1 "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-agent-plugin.zip" > "$RUNNER_TEMP/agent-plugin-files.txt"
-          grep -Fxq "plugin.json" "$RUNNER_TEMP/agent-plugin-files.txt"
-          grep -Fxq "mcp.json" "$RUNNER_TEMP/agent-plugin-files.txt"
+          grep -Eq '(^|/)plugin\.json$' "$RUNNER_TEMP/agent-plugin-files.txt"
+          grep -Eq '(^|/)mcp\.json$' "$RUNNER_TEMP/agent-plugin-files.txt"
           grep -Eq '(^|/)SKILL\.md$' "$RUNNER_TEMP/agent-plugin-files.txt"
-          unzip -p "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-agent-plugin.zip" mcp.json |
+          unzip -p "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-agent-plugin.zip" '*/mcp.json' |
             node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-php"]) if (!names.includes(n)) throw new Error("Missing Agent Plugin MCP server: "+n);'
 
       - name: Create checksums
@@ -98,7 +102,7 @@ jobs:
 
       - name: Publish GitHub Release assets
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
