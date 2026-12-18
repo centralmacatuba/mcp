@@ -1,5 +1,2 @@
 allowBuilds:
   esbuild: true
-
-minimumReleaseAgeExclude:
-  - '@centralmacatuba/api@0.1.0'
