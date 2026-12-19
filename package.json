@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Servidor MCP oficial da Central Macatuba, integrado ao SDK da API pública.",
   "license": "MIT",
-  "author": "Desenvolvedor EE (Dev EE)",
+  "author": "Desenvolvedor EE <desenvolvedor.ee@desenvolvedoree.qzz.io> (https://desenvolvedoree.qzz.io)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/centralmacatuba/mcp.git"
@@ -14,6 +14,7 @@
   },
   "keywords": [
     "centralmacatuba",
+    "macatuba",
     "mcp",
     "model-context-protocol",
     "typescript",
