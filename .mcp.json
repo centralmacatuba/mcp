@@ -11,7 +11,7 @@
         "stdio"
       ]
     },
-    "centralmacatuba-mcp-php": {
+    "centralmacatuba-mcp-worker": {
       "type": "http",
       "url": "https://mcp.centralmacatuba.qzz.io/mcp"
     }
