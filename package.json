@@ -77,7 +77,7 @@
     "test:package": "node test/package-consumer.mjs && node test/mcp-client.mjs"
   },
   "dependencies": {
-    "@centralmacatuba/api": "0.1.0",
+    "@centralmacatuba/api": "0.1.1",
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",

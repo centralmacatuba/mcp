@@ -6,9 +6,9 @@ A regra de implementação é simples: cada ferramenta só pode chamar operaçõ
 
 ## SDK e validação de compatibilidade
 
-O MCP declara a dependência exata `@centralmacatuba/api@0.1.0`. A integração não duplica a camada HTTP: usa `CentralMacatubaSDK`, `request()` e `requestWithMetadata()` do SDK, incluindo os tipos `PublicEndpoint` e a allowlist pública.
+O MCP declara a dependência exata `@centralmacatuba/api@0.1.1`. A integração não duplica a camada HTTP: usa `CentralMacatubaSDK`, `request()` e `requestWithMetadata()` do SDK, incluindo os tipos `PublicEndpoint` e a allowlist pública.
 
-A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI instala `@centralmacatuba/api@0.1.0` diretamente do npm, com o lockfile versionado em modo frozen.
+A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI instala `@centralmacatuba/api@0.1.1` diretamente do npm, com o lockfile versionado em modo frozen.
 
 O `pnpm-lock.yaml` é versionado; ao atualizar dependências, regenere-o e confirme a instalação com `--frozen-lockfile` (o workflow manual `Sync pnpm lockfile` continua disponível para isso).
 
