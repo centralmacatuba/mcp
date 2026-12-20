@@ -9,3 +9,6 @@ coverage/
 # VitePress documentation build/cache
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Wrangler local state
+.wrangler/

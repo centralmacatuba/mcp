@@ -1,6 +1,6 @@
 {
   "name": "@centralmacatuba/mcp",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Servidor MCP oficial da Central Macatuba, integrado ao SDK da API pública.",
   "license": "MIT",
   "author": "Desenvolvedor EE <desenvolvedor.ee@desenvolvedoree.qzz.io> (https://desenvolvedoree.qzz.io)",
@@ -36,6 +36,10 @@
     "./stdio": {
       "types": "./dist/stdio.d.ts",
       "import": "./dist/stdio.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js"
     }
   },
   "bin": {
@@ -59,9 +63,9 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build": "tsup && pnpm build:apps",
+    "build": "pnpm build:apps && pnpm embed:apps && tsup && pnpm build:apps",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build:apps && vitest run",
+    "test": "pnpm build:apps && pnpm embed:apps && vitest run",
     "test:watch": "vitest",
     "start": "node dist/cli.js --transport stdio",
     "start:http": "node dist/cli.js --transport http",
@@ -74,7 +78,8 @@
     "docs:build": "pnpm docs:generate && vitepress build docs",
     "docs:preview": "pnpm docs:generate && vitepress preview docs",
     "docs:test": "pnpm docs:generate && vitest run test/docs.test.ts",
-    "test:package": "node test/package-consumer.mjs && node test/mcp-client.mjs"
+    "test:package": "node test/package-consumer.mjs && node test/mcp-client.mjs",
+    "embed:apps": "tsx scripts/embed-apps.ts"
   },
   "dependencies": {
     "@centralmacatuba/api": "0.1.1",
@@ -95,6 +100,7 @@
     "vite-plugin-singlefile": "^2.3.0",
     "vitepress": "1.6.4",
     "vitest": "^5.1.2",
+    "wrangler": "^4.176.0",
     "yaml": "2.9.1"
   },
   "mcpName": "io.qzz.centralmacatuba/mcp"

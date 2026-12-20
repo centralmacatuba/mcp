@@ -1,53 +1,44 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { McpServer } from "@modelcontextprotocol/server";
 
-const mocks = vi.hoisted(() => ({ readFile: vi.fn(), register: vi.fn() }));
-vi.mock("node:fs/promises", () => ({ readFile: mocks.readFile }));
+const mocks = vi.hoisted(() => ({ register: vi.fn() }));
 vi.mock("@modelcontextprotocol/ext-apps/server", () => ({
   RESOURCE_MIME_TYPE: "text/html;profile=mcp-app",
   registerAppResource: mocks.register
 }));
 import { APP_RESOURCES, readAppHtml, registerAppResources } from "../src/apps.js";
 
-const missing = () => Object.assign(new Error("missing"), { code: "ENOENT" });
-
 describe("app resource loading and registration", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
-
-  it("falls back to the source HTML only when the compiled bundle is missing", async () => {
-    mocks.readFile.mockRejectedValueOnce(missing()).mockResolvedValueOnce("<html>fallback</html>");
-    expect(await readAppHtml("tempo.html")).toBe("<html>fallback</html>");
-    expect(mocks.readFile).toHaveBeenCalledTimes(2);
-    expect(String(mocks.readFile.mock.calls[0]?.[0])).toContain("/dist/apps/tempo.html");
-    expect(String(mocks.readFile.mock.calls[1]?.[0])).toContain("/apps/tempo.html");
+  it("decodes the embedded compiled HTML without filesystem access", async () => {
+    for (const app of APP_RESOURCES) {
+      const html = await readAppHtml(app.file);
+      expect(html).toContain("<html");
+      expect(html).toContain("data-mcp-app");
+      expect(html).not.toContain("/src/catalog.ts");
+    }
   });
 
-  it("reports a missing bundle with its underlying error", async () => {
-    const lastError = missing();
-    mocks.readFile.mockRejectedValueOnce(missing()).mockRejectedValueOnce(lastError);
-    await expect(readAppHtml("tempo.html")).rejects.toMatchObject({
-      message: expect.stringContaining("não encontrado"), cause: lastError
-    });
+  it("caches the decoded HTML per file", () => {
+    expect(readAppHtml("tempo.html")).toBe(readAppHtml("tempo.html"));
   });
 
-  it("propagates non-missing I/O errors without trying another path", async () => {
-    const error = Object.assign(new Error("permission denied"), { code: "EACCES" });
-    mocks.readFile.mockRejectedValue(error);
-    await expect(readAppHtml("tempo.html")).rejects.toBe(error);
-    expect(mocks.readFile).toHaveBeenCalledOnce();
+  it("rejects files outside the allowlist", async () => {
+    await expect(readAppHtml("../secret.html")).rejects.toThrow("não pertence à lista");
+    await expect(readAppHtml("desconhecido.html")).rejects.toThrow("não pertence à lista");
   });
 
   it("registers each app and returns HTML with its own URI and MIME type", async () => {
     const server = {} as McpServer;
-    mocks.readFile.mockResolvedValue("<html>app</html>");
     registerAppResources(server);
     expect(mocks.register).toHaveBeenCalledTimes(APP_RESOURCES.length);
     for (const [index, app] of APP_RESOURCES.entries()) {
       const [registeredServer, name, uri, metadata, handler] = mocks.register.mock.calls[index]!;
       expect([registeredServer, name, uri]).toEqual([server, app.name, app.uri]);
       expect(metadata).toEqual({ description: app.description, mimeType: "text/html;profile=mcp-app" });
-      expect(await handler()).toEqual({ contents: [{ uri: app.uri, mimeType: "text/html;profile=mcp-app", text: "<html>app</html>" }] });
-      expect(String(mocks.readFile.mock.calls[index]?.[0])).toContain("/dist/apps/" + app.file);
+      const result = await handler();
+      expect(result.contents[0].uri).toBe(app.uri);
+      expect(result.contents[0].mimeType).toBe("text/html;profile=mcp-app");
+      expect(result.contents[0].text).toContain("data-mcp-app");
     }
   });
 });

@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
+  workerd: true
 
 minimumReleaseAgeExclude:
   - '@centralmacatuba/api@0.1.1'

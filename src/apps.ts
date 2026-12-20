@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import { APP_HTML_GZIP_BASE64 } from "./apps-html.js";
 
 export const APP_RESOURCES = [
   { name: "Tempo Macatuba", uri: "ui://centralmacatuba/tempo", file: "tempo.html", description: "Painel interativo de dados climáticos." },
@@ -20,33 +19,32 @@ export const APP_RESOURCES = [
 
 export type AppResourceUri = (typeof APP_RESOURCES)[number]["uri"];
 
+const decodedApps = new Map<string, Promise<string>>();
+
 /**
- * Reads the compiled MCP App bundle first during development and from dist/apps after build.
- * Only missing-file errors trigger the fallback; permission and I/O errors remain visible.
- * Returns UTF-8 HTML. Rejects filenames outside APP_RESOURCES and rejects with
- * the last missing-file error as the cause when neither candidate exists.
+ * Returns the compiled standalone HTML for an allowlisted MCP App, decoded
+ * from the gzip+base64 bundle embedded in the package (src/apps-html.ts).
+ * No filesystem access, so the same code runs on Node and Cloudflare Workers.
+ * Rejects filenames outside APP_RESOURCES. Decoded HTML is cached per file.
  */
-export async function readAppHtml(file: string): Promise<string> {
+export function readAppHtml(file: string): Promise<string> {
   if (!APP_RESOURCES.some((resource) => resource.file === file)) {
-    throw new Error(`MCP App HTML "${file}" não pertence à lista de recursos permitidos.`);
+    return Promise.reject(
+      new Error(`MCP App HTML "${file}" não pertence à lista de recursos permitidos.`)
+    );
   }
-  const isBuilt = fileURLToPath(import.meta.url).split(/[\\/]/).includes("dist");
-  const relativePaths = isBuilt
-    ? [`./apps/${file}`, `../apps/${file}`]
-    : [`../dist/apps/${file}`, `../apps/${file}`];
-  let missingError: NodeJS.ErrnoException | undefined;
-
-  for (const relativePath of relativePaths) {
-    const path = fileURLToPath(new URL(relativePath, import.meta.url));
-    try {
-      return await readFile(path, "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      missingError = error as NodeJS.ErrnoException;
-    }
+  let decoded = decodedApps.get(file);
+  if (!decoded) {
+    decoded = (async () => {
+      const encoded = APP_HTML_GZIP_BASE64[file];
+      if (!encoded) throw new Error(`MCP App HTML "${file}" não está embutido no pacote.`);
+      const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return new Response(stream).text();
+    })();
+    decodedApps.set(file, decoded);
   }
-
-  throw new Error(`MCP App HTML "${file}" não encontrado nos diretórios de origem nem de build.`, { cause: missingError });
+  return decoded;
 }
 
 /** Registers all allowlisted MCP App HTML resources on the server. */

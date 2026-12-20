@@ -2,7 +2,7 @@
 
 Servidor MCP oficial da **Central Macatuba**, escrito em TypeScript. Expõe ferramentas de consulta aos serviços públicos por meio do SDK oficial do Model Context Protocol e do SDK cliente `@centralmacatuba/api`.
 
-> **Status:** implementação inicial em desenvolvimento. Não substitui automaticamente a implementação MCP PHP atualmente utilizada em produção. A migração depende de auditoria de paridade, conformidade e estabilidade.
+> **Status:** o endpoint público `https://mcp.centralmacatuba.qzz.io/mcp` é servido por este pacote em um Cloudflare Worker (entrypoint `@centralmacatuba/mcp/worker`); a implementação PHP anterior permanece no repositório do site como fallback.
 
 ## Arquitetura
 
@@ -28,10 +28,10 @@ Este pacote não implementa uma segunda camada HTTP para os endpoints de dados. 
 - MCP TypeScript SDK v2 (`@modelcontextprotocol/server` e `@modelcontextprotocol/node`).
 - SDK `@centralmacatuba/api@0.1.1` (dependência exata, já publicado no npm).
 
-A versão a publicar deste pacote é a **0.1.0**; o SDK `@centralmacatuba/api@0.1.1` já está publicado no npm. Após a publicação do MCP:
+A versão publicada deste pacote é a **0.1.2**, sobre o SDK `@centralmacatuba/api@0.1.1`, ambos no npm:
 
 ```bash
-pnpm add @centralmacatuba/mcp@0.1.0
+pnpm add @centralmacatuba/mcp@0.1.2
 ```
 
 ## Execução
@@ -42,13 +42,15 @@ STDIO (padrão para clientes MCP locais):
 npx --yes --package @centralmacatuba/mcp centralmacatuba-mcp --transport stdio
 ```
 
-Streamable HTTP:
+Streamable HTTP (Node):
 
 ```bash
 MCP_HTTP_PORT=3000 MCP_ALLOWED_HOSTS=localhost,127.0.0.1 node dist/cli.js --transport http
 ```
 
 Endpoint local: `http://localhost:3000/mcp`.
+
+Cloudflare Workers: o subpath `@centralmacatuba/mcp/worker` exporta um handler `fetch` stateless (transporte WebStandard) que lê a configuração do binding `env` (`CM_API_BASE_URL`, `CM_API_TIMEOUT_MS`, `MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`). Este repositório traz o `wrangler.jsonc` do deploy de produção (`nodejs_compat`, rota `mcp.centralmacatuba.qzz.io/mcp`); para hospedar o seu, importe o handler no seu Worker e configure os hosts permitidos.
 
 ## Configuração
 
@@ -78,7 +80,7 @@ Após a publicação no MCP Registry oficial, a descoberta por catálogos downst
 
 O repositório inclui um manifesto APM e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
 
-- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package`, somente depois que `@centralmacatuba/mcp@0.1.0` estiver publicado no npm (o SDK `@centralmacatuba/api@0.1.1` já está publicado).
+- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package @centralmacatuba/mcp@0.1.2`, publicado no npm sobre o SDK `@centralmacatuba/api@0.1.1`.
 - `centralmacatuba-mcp-php`: implementação PHP de produção via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
 Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas implementações têm ferramentas sobrepostas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
@@ -105,8 +107,8 @@ As interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são associa
 
 - STDIO: processo local para clientes MCP.
 - Streamable HTTP: endpoint `/mcp`, em modo stateless nesta primeira implementação.
-- A implementação MCP PHP e seu endpoint atual permanecem intactos durante o desenvolvimento deste pacote.
-- Não altere o endpoint de produção antes de validar paridade, conformidade e segurança.
+- Cloudflare Workers: mesmo endpoint `/mcp` stateless via `@centralmacatuba/mcp/worker`, com os MCP Apps embutidos no bundle (sem leitura de disco).
+- A implementação MCP PHP permanece no repositório do site como fallback; o rollback da rota devolve o tráfego a ela.
 
 ## Desenvolvimento
 
@@ -120,7 +122,7 @@ pnpm build
 pnpm test:package
 ```
 
-O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servicos/{cursos,docs,jogos,streaming}.html`, seguindo a mesma hierarquia de diretórios e URIs do catálogo do projeto. O `pnpm-lock.yaml` é versionado e a CI instala com `--frozen-lockfile`, resolvendo `@centralmacatuba/api@0.1.1` diretamente do npm. O build compila o servidor e empacota as doze interfaces em `dist/apps/`.
+O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servicos/{cursos,docs,jogos,streaming}.html`, seguindo a mesma hierarquia de diretórios e URIs do catálogo do projeto. O `pnpm-lock.yaml` é versionado e a CI instala com `--frozen-lockfile`, resolvendo `@centralmacatuba/api@0.1.1` diretamente do npm. O build compila as doze interfaces e as embute (gzip+base64) em `src/apps-html.ts`, servidas da memória em qualquer runtime.
 
 ## Projeto e licença
 
