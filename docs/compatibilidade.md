@@ -6,9 +6,9 @@ A regra de implementação é simples: cada ferramenta só pode chamar operaçõ
 
 ## SDK e validação de compatibilidade
 
-O MCP declara a dependência exata `@centralmacatuba/api@0.1.0`. A integração não duplica a camada HTTP: usa `CentralMacatubaSDK`, `request()` e `requestWithMetadata()` do SDK, incluindo os tipos `PublicEndpoint` e a allowlist pública.
+O MCP declara a dependência exata `@centralmacatuba/api@0.1.1`. A integração não duplica a camada HTTP: usa `CentralMacatubaSDK`, `request()` e `requestWithMetadata()` do SDK, incluindo os tipos `PublicEndpoint` e a allowlist pública.
 
-A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI instala `@centralmacatuba/api@0.1.0` diretamente do npm, com o lockfile versionado em modo frozen.
+A suíte automatizada compara cada endpoint das ferramentas com `PUBLIC_ENDPOINTS`, e o typecheck verifica a compatibilidade estática com `PublicEndpoint`. A CI instala `@centralmacatuba/api@0.1.1` diretamente do npm, com o lockfile versionado em modo frozen.
 
 O `pnpm-lock.yaml` é versionado; ao atualizar dependências, regenere-o e confirme a instalação com `--frozen-lockfile` (o workflow manual `Sync pnpm lockfile` continua disponível para isso).
 
@@ -20,7 +20,7 @@ O `pnpm-lock.yaml` é versionado; ao atualizar dependências, regenere-o e confi
 | `ping` | `health.verificar()` | Verifica a disponibilidade da API pública |
 | `avisos.verificar` | `avisos.verificar()` | Somente leitura |
 | `calendario.verificar` | `calendario.verificar()` | Data opcional no formato AAAA-MM-DD |
-| `calendario.gerar` | `calendario.gerar()` | Aceita `formato=json`, `formato=pdf` ou `formato=png`; padrão JSON. PDF é retornado como recurso MCP incorporado e PNG como imagem renderizável e recurso nomeado. |
+| `calendario.gerar` | `calendario.gerar()` | Aceita `formato=json`, `formato=pdf` ou `formato=png`; padrão JSON. Para PDF/PNG, `retorno=blob` (padrão) retorna o arquivo — PDF como recurso MCP incorporado e PNG como imagem renderizável e recurso nomeado — e `retorno=url` retorna JSON `{ano, formato, url}` com a URL pública padronizada do arquivo no R2. |
 | `dominios.verificar` | `dominios.verificar()` | Somente dados públicos |
 | `informacoes.listar` | `informacoes.verificar({ funcao: "tudo" })` | Parâmetro de função fixado pelo servidor |
 | `informacoes.obter` | `informacoes.verificar({ funcao: "uma", ... })` | Exige id ou nome |
@@ -112,7 +112,7 @@ As ferramentas retornam:
 - `content` textual com JSON legível, para compatibilidade ampla com clientes MCP.
 - `structuredContent` com o objeto JSON quando a resposta é estruturada, para hosts e MCP Apps que suportam dados estruturados.
 
-A ferramenta `calendario.gerar` também expõe os formatos binários declarados pelo SDK. PDF é entregue como recurso MCP incorporado (`application/pdf`) e PNG como conteúdo de imagem (`image/png`) acompanhado de recurso incorporado nomeado. O tamanho máximo de arquivo binário retornado é 8 MiB. Outros endpoints não podem retornar conteúdo binário. Os erros são simplificados para evitar revelar detalhes internos de infraestrutura.
+A ferramenta `calendario.gerar` também expõe os formatos binários declarados pelo SDK. Com `retorno=blob` (padrão), PDF é entregue como recurso MCP incorporado (`application/pdf`) e PNG como conteúdo de imagem (`image/png`) acompanhado de recurso incorporado nomeado; com `retorno=url` (somente PDF/PNG), a resposta é o JSON `{ano, formato, url}` da API, sem baixar o arquivo. O tamanho máximo de arquivo binário retornado é 8 MiB. Outros endpoints não podem retornar conteúdo binário. Os erros são simplificados para evitar revelar detalhes internos de infraestrutura.
 
 ## Limites e segurança
 

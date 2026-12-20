@@ -71,6 +71,11 @@ describe("public MCP tools", () => {
     expect(schema("calendario.gerar").safeParse({ formato: "png" }).success).toBe(true);
     expect(schema("calendario.gerar").safeParse({ formato: "jpg" }).success).toBe(false);
     expect(schema("calendario.gerar").safeParse({ ano: 0 }).success).toBe(false);
+    expect(schema("calendario.gerar").safeParse({ formato: "png", retorno: "url" }).success).toBe(true);
+    expect(schema("calendario.gerar").safeParse({ formato: "pdf", retorno: "blob" }).success).toBe(true);
+    expect(schema("calendario.gerar").safeParse({ formato: "json", retorno: "url" }).success).toBe(false);
+    expect(schema("calendario.gerar").safeParse({ retorno: "url" }).success).toBe(false);
+    expect(schema("calendario.gerar").safeParse({ formato: "png", retorno: "link" }).success).toBe(false);
 
     expect(schema("servicos.pesquisar").safeParse({ q: "Macatuba".repeat(30) }).success).toBe(false);
     expect(schema("servicos.pesquisar").safeParse({ q: "Macatuba", campo: "nome", page: 2, limit: 100 }).success).toBe(true);

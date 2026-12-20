@@ -75,7 +75,7 @@ Consulta o calendário público. data, quando informada, deve usar AAAA-MM-DD.
 
 ## calendario.gerar
 
-Gera o calendário no formato JSON, PDF ou PNG. O formato padrão é JSON; informe o ano quando desejar um calendário específico.
+Gera o calendário no formato JSON, PDF ou PNG. O formato padrão é JSON; informe o ano quando desejar um calendário específico. Para PDF ou PNG, retorno=blob (padrão) devolve o arquivo incorporado e retorno=url devolve JSON com a URL pública padronizada do arquivo.
 
 - **Rota pública:** `/api/calendario/gerar`
 - **MCP App:** `ui://centralmacatuba/calendario`
@@ -98,6 +98,13 @@ Gera o calendário no formato JSON, PDF ou PNG. O formato padrão é JSON; infor
         "json",
         "pdf",
         "png"
+      ]
+    },
+    "retorno": {
+      "type": "string",
+      "enum": [
+        "blob",
+        "url"
       ]
     }
   },

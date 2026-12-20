@@ -8,7 +8,7 @@
 
 ## Instalação do pacote publicado
 
-A dependência `@centralmacatuba/api@0.1.0` já está publicada no npm. Depois que `@centralmacatuba/mcp@0.1.0` for publicado:
+A dependência `@centralmacatuba/api@0.1.1` já está publicada no npm. Depois que `@centralmacatuba/mcp@0.1.0` for publicado:
 
 ```bash
 pnpm add @centralmacatuba/mcp@0.1.0
@@ -27,4 +27,4 @@ pnpm test
 pnpm build
 ```
 
-O `pnpm-lock.yaml` versionado resolve `@centralmacatuba/api@0.1.0` diretamente do npm; não é necessário compilar nem ligar o SDK localmente.
+O `pnpm-lock.yaml` versionado resolve `@centralmacatuba/api@0.1.1` diretamente do npm; não é necessário compilar nem ligar o SDK localmente.

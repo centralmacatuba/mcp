@@ -5,7 +5,7 @@
       "args": [
         "--yes",
         "--package",
-        "@centralmacatuba/mcp@0.1.0",
+        "@centralmacatuba/mcp@0.1.1",
         "centralmacatuba-mcp",
         "--transport",
         "stdio"
