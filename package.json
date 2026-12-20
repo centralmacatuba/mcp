@@ -1,6 +1,6 @@
 {
   "name": "@centralmacatuba/mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Servidor MCP oficial da Central Macatuba, integrado ao SDK da API pública.",
   "license": "MIT",
   "author": "Desenvolvedor EE <desenvolvedor.ee@desenvolvedoree.qzz.io> (https://desenvolvedoree.qzz.io)",

@@ -1,5 +1,11 @@
 # @centralmacatuba/mcp
 
+## 0.1.2
+
+### Patch Changes
+
+- ca6cbb8: Adiciona o entrypoint Cloudflare Workers (`@centralmacatuba/mcp/worker`) com transporte Streamable HTTP WebStandard stateless, configuração pelo binding `env` e os 12 MCP Apps embutidos no bundle (sem leitura de disco). CLI/STDIO e o modo HTTP Node permanecem inalterados.
+
 ## 0.1.1
 
 ### Patch Changes
