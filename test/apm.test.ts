@@ -68,7 +68,7 @@ describe("APM marketplace package", () => {
     const skill = readFileSync(resolve(root, ".apm/skills/centralmacatuba-mcp/SKILL.md"), "utf8");
 
     for (const content of [readme, skill]) {
-      expect(content).toContain("@centralmacatuba/api@0.1.0");
+      expect(content).toContain("@centralmacatuba/api@0.1.1");
       expect(content).toContain("@centralmacatuba/mcp@0.1.0");
       expect(content).toContain("centralmacatuba-mcp-php");
     }
