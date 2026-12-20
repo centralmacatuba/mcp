@@ -28,10 +28,10 @@ Este pacote não implementa uma segunda camada HTTP para os endpoints de dados. 
 - MCP TypeScript SDK v2 (`@modelcontextprotocol/server` e `@modelcontextprotocol/node`).
 - SDK `@centralmacatuba/api@0.1.1` (dependência exata, já publicado no npm).
 
-A versão a publicar deste pacote é a **0.1.0**; o SDK `@centralmacatuba/api@0.1.1` já está publicado no npm. Após a publicação do MCP:
+A versão publicada deste pacote é a **0.1.1**, sobre o SDK `@centralmacatuba/api@0.1.1`, ambos no npm:
 
 ```bash
-pnpm add @centralmacatuba/mcp@0.1.0
+pnpm add @centralmacatuba/mcp@0.1.1
 ```
 
 ## Execução
@@ -78,7 +78,7 @@ Após a publicação no MCP Registry oficial, a descoberta por catálogos downst
 
 O repositório inclui um manifesto APM e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
 
-- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package`, somente depois que `@centralmacatuba/mcp@0.1.0` estiver publicado no npm (o SDK `@centralmacatuba/api@0.1.1` já está publicado).
+- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package @centralmacatuba/mcp@0.1.1`, publicado no npm sobre o SDK `@centralmacatuba/api@0.1.1`.
 - `centralmacatuba-mcp-php`: implementação PHP de produção via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
 Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas implementações têm ferramentas sobrepostas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
