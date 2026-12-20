@@ -61,7 +61,8 @@ describe("registered API tool handlers", () => {
     ["jornal.pesquisar", {}],
     ["servicos.obter", { nome: "  " }],
     ["links.verificar", { funcao: "uma" }],
-    ["calendario.gerar", { ano: 10000 }]
+    ["calendario.gerar", { ano: 10000 }],
+    ["calendario.gerar", { formato: "json", retorno: "url" }]
   ])("rejects invalid %s arguments without calling the API", async (name, args) => {
     expect(await call(name, args)).toEqual({
       isError: true,
@@ -109,6 +110,17 @@ describe("registered API tool handlers", () => {
     expect(await call("ping")).toMatchObject({ isError: true, content: [{ text: expect.stringContaining("não oferece") }] });
     requestWithMetadata.mockResolvedValue({ data: new Blob(["x"], { type: "text/plain" }), headers: new Headers() });
     expect(await call("calendario.gerar")).toMatchObject({ isError: true, content: [{ text: "Formato binário de calendário não suportado." }] });
+  });
+
+  it("returns the standardized calendar file URL as structured JSON when retorno=url", async () => {
+    const payload = { ano: 2026, formato: "png", url: "https://centralmacatuba.qzz.io/ARQUIVOS/IMAGENS/CALENDARIO/2026.png" };
+    requestWithMetadata.mockResolvedValue({ data: payload, headers: new Headers() });
+    const result = await call("calendario.gerar", { ano: 2026, formato: "png", retorno: "url" });
+    expect(requestWithMetadata).toHaveBeenCalledWith("/api/calendario/gerar", { ano: 2026, formato: "png", retorno: "url" });
+    expect(result).toEqual({
+      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+      structuredContent: payload
+    });
   });
 
   it.each([
