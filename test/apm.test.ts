@@ -48,9 +48,7 @@ describe("APM marketplace package", () => {
       packages: Array<{ version: string }>;
     };
     const { PACKAGE_VERSION } = await import("../src/version.js");
-    // package.json é bumpado pelo Changesets (patch) no PR de versionamento;
-    // os demais manifestos já apontam para a versão a publicar, 0.1.1.
-    expect(["0.1.0", "0.1.1"]).toContain(pkg.version);
+    expect(pkg.version).toBe("0.1.1");
     expect(manifest.version).toBe("0.1.1");
     expect(server.version).toBe("0.1.1");
     expect(server.packages[0]?.version).toBe("0.1.1");
@@ -71,7 +69,7 @@ describe("APM marketplace package", () => {
 
     for (const content of [readme, skill]) {
       expect(content).toContain("@centralmacatuba/api@0.1.1");
-      expect(content).toContain("@centralmacatuba/mcp@0.1.0");
+      expect(content).toContain("@centralmacatuba/mcp@0.1.1");
       expect(content).toContain("centralmacatuba-mcp-php");
     }
 

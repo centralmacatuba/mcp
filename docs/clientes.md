@@ -2,7 +2,7 @@
 
 ## STDIO
 
-Depois que `@centralmacatuba/mcp@0.1.0` estiver publicado no npm (o SDK `@centralmacatuba/api@0.1.1` já está), adicione a configuração equivalente ao cliente MCP utilizado:
+Com `@centralmacatuba/mcp@0.1.1` publicado no npm (sobre o SDK `@centralmacatuba/api@0.1.1`), adicione a configuração equivalente ao cliente MCP utilizado:
 
 ```json
 {
