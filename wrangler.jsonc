@@ -8,6 +8,9 @@
   "compatibility_date": "2026-12-20",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "routes": [
+    { "pattern": "mcp.centralmacatuba.qzz.io/mcp", "zone_name": "centralmacatuba.qzz.io" }
+  ],
   "vars": {
     "CM_API_BASE_URL": "https://publica.api.centralmacatuba.qzz.io",
     "CM_API_TIMEOUT_MS": "20000",
