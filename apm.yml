@@ -18,7 +18,7 @@ dependencies:
         - centralmacatuba-mcp
         - --transport
         - stdio
-    - name: centralmacatuba-mcp-php
+    - name: centralmacatuba-mcp-worker
       registry: false
       transport: streamable-http
       url: https://mcp.centralmacatuba.qzz.io/mcp
