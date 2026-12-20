@@ -48,7 +48,7 @@ describe("APM marketplace package", () => {
       packages: Array<{ version: string }>;
     };
     const { PACKAGE_VERSION } = await import("../src/version.js");
-    expect(["0.1.1", "0.1.2"]).toContain(pkg.version);
+    expect(pkg.version).toBe("0.1.2");
     expect(manifest.version).toBe("0.1.2");
     expect(server.version).toBe("0.1.2");
     expect(server.packages[0]?.version).toBe("0.1.2");
