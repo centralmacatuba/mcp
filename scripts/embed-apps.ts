@@ -1,4 +1,4 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
@@ -45,7 +45,7 @@ ${entries.join(",\n")}
 `;
 
 await writeFile(fileURLToPath(new URL("../src/apps-html.ts", import.meta.url)), output, "utf8");
-// The embedded module is the runtime source now; keep dist/apps out of the
-// published tarball.
-await rm(fileURLToPath(new URL("../dist/apps", import.meta.url)), { recursive: true, force: true });
+// dist/apps stays in the build output: the CI workflow verifies the compiled
+// bundles there and the npm package contents check requires them. The runtime
+// itself only reads the embedded module.
 console.log(`Embedded ${appFiles.length} MCP Apps into src/apps-html.ts`);

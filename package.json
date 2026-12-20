@@ -63,7 +63,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build": "pnpm build:apps && pnpm embed:apps && tsup",
+    "build": "pnpm build:apps && pnpm embed:apps && tsup && pnpm build:apps",
     "typecheck": "tsc --noEmit",
     "test": "pnpm build:apps && pnpm embed:apps && vitest run",
     "test:watch": "vitest",
