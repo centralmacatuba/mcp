@@ -5,7 +5,8 @@ export default defineConfig({
     index: "src/index.ts",
     http: "src/http.ts",
     stdio: "src/stdio.ts",
-    cli: "src/cli.ts"
+    cli: "src/cli.ts",
+    worker: "src/worker.ts"
   },
   format: ["esm"],
   target: "node20",
@@ -13,7 +14,7 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   dts: true,
-  splitting: false,
+  splitting: true,
   treeshake: true,
   external: ["@centralmacatuba/api", "@modelcontextprotocol/server", "@modelcontextprotocol/node", "@modelcontextprotocol/ext-apps", "zod"]
 });

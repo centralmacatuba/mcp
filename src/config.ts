@@ -28,6 +28,7 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
 
 /**
  * Loads public API and HTTP settings from env, defaulting to process.env.
+ * On Cloudflare Workers the caller passes the env binding explicitly.
  * API timeouts are in milliseconds; PORT takes precedence over MCP_HTTP_PORT, even if empty.
  * Host and origin allowlists are trimmed and lowercased; empty lists use their defaults.
  *
@@ -35,7 +36,9 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
  * a query, or a fragment, or if a nonempty timeout or port is not an integer
  * from 1 through 2,147,483,647.
  */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): McpConfig {
+export type McpEnv = Readonly<Record<string, string | undefined>>;
+
+export function loadConfig(env: McpEnv = process.env): McpConfig {
   const apiBaseUrl = env.CM_API_BASE_URL ?? "https://publica.api.centralmacatuba.qzz.io";
   const parsedUrl = new URL(apiBaseUrl);
   if (!["https:", "http:"].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash) {

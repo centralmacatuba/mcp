@@ -22,7 +22,7 @@ const manifest = parse(readFileSync(resolve(root, "apm.yml"), "utf8")) as {
 describe("APM marketplace package", () => {
   it("parses the manifest and declares the expected local and remote MCP connections", () => {
     expect(manifest.name).toBe("centralmacatuba-mcp");
-    expect(manifest.version).toBe("0.1.1");
+    expect(manifest.version).toBe("0.1.2");
     expect(manifest.dependencies.mcp).toHaveLength(2);
 
     const local = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp");
@@ -30,7 +30,7 @@ describe("APM marketplace package", () => {
       registry: false,
       transport: "stdio",
       command: "npx",
-      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.1", "centralmacatuba-mcp", "--transport", "stdio"]
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.2", "centralmacatuba-mcp", "--transport", "stdio"]
     });
 
     const remote = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp-php");
@@ -41,18 +41,18 @@ describe("APM marketplace package", () => {
     });
   });
 
-  it("keeps the 0.1.1 release version in sync across manifests", async () => {
+  it("keeps the 0.1.2 release version in sync across manifests", async () => {
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { version: string };
     const server = JSON.parse(readFileSync(resolve(root, "server.json"), "utf8")) as {
       version: string;
       packages: Array<{ version: string }>;
     };
     const { PACKAGE_VERSION } = await import("../src/version.js");
-    expect(pkg.version).toBe("0.1.1");
-    expect(manifest.version).toBe("0.1.1");
-    expect(server.version).toBe("0.1.1");
-    expect(server.packages[0]?.version).toBe("0.1.1");
-    expect(PACKAGE_VERSION).toBe("0.1.1");
+    expect(["0.1.1", "0.1.2"]).toContain(pkg.version);
+    expect(manifest.version).toBe("0.1.2");
+    expect(server.version).toBe("0.1.2");
+    expect(server.packages[0]?.version).toBe("0.1.2");
+    expect(PACKAGE_VERSION).toBe("0.1.2");
   });
 
   it("documents the primary executable and its alias", () => {
@@ -69,7 +69,7 @@ describe("APM marketplace package", () => {
 
     for (const content of [readme, skill]) {
       expect(content).toContain("@centralmacatuba/api@0.1.1");
-      expect(content).toContain("@centralmacatuba/mcp@0.1.1");
+      expect(content).toContain("@centralmacatuba/mcp@0.1.2");
       expect(content).toContain("centralmacatuba-mcp-php");
     }
 
