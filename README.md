@@ -1,5 +1,7 @@
 # @centralmacatuba/mcp
 
+[![Central Macatuba - MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-qzz-centralmacatuba-mcp?utm_source=badge) [![Central Macatuba MCP connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on mcprush](https://mcprush.com/badge/centralmacatuba-mcp/score.svg)](https://mcprush.com/centralmacatuba/centralmacatuba-mcp)
+
 Servidor MCP oficial da **Central Macatuba**, escrito em TypeScript. Expõe ferramentas de consulta aos serviços públicos por meio do SDK oficial do Model Context Protocol e do SDK cliente `@centralmacatuba/api`.
 
 > **Status:** o endpoint público `https://mcp.centralmacatuba.qzz.io/mcp` é servido por este pacote em um Cloudflare Worker (entrypoint `@centralmacatuba/mcp/worker`); a implementação PHP anterior permanece no repositório do site como fallback.
