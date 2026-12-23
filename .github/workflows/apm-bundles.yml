@@ -43,7 +43,7 @@ jobs:
           import fs from "node:fs";
           const config = JSON.parse(fs.readFileSync(".mcp.json", "utf8"));
           const servers = config.mcpServers ?? {};
-          const required = ["centralmacatuba-mcp", "centralmacatuba-mcp-php"];
+          const required = ["centralmacatuba-mcp", "centralmacatuba-mcp-worker"];
           const missing = required.filter((name) => !servers[name]);
           if (missing.length) {
             console.error("MCP servers missing from .mcp.json: " + missing.join(", "));
@@ -75,7 +75,7 @@ jobs:
           grep -Eq '(^|/)\.mcp\.json$' "$RUNNER_TEMP/claude-files.txt"
           grep -Eq '(^|/)SKILL\.md$' "$RUNNER_TEMP/claude-files.txt"
           unzip -p "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-claude-plugin.zip" '*/.mcp.json' |
-            node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-php"]) if (!names.includes(n)) throw new Error("Missing Claude MCP server: "+n);'
+            node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-worker"]) if (!names.includes(n)) throw new Error("Missing Claude MCP server: "+n);'
 
       - name: Build portable Agent Plugin bundle
         shell: bash
@@ -94,7 +94,7 @@ jobs:
           grep -Eq '(^|/)mcp\.json$' "$RUNNER_TEMP/agent-plugin-files.txt"
           grep -Eq '(^|/)SKILL\.md$' "$RUNNER_TEMP/agent-plugin-files.txt"
           unzip -p "$RUNNER_TEMP/apm-bundles/centralmacatuba-mcp-agent-plugin.zip" '*/mcp.json' |
-            node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-php"]) if (!names.includes(n)) throw new Error("Missing Agent Plugin MCP server: "+n);'
+            node --input-type=module -e 'let s=""; for await (const c of process.stdin) s+=c; const names=Object.keys(JSON.parse(s).mcpServers ?? {}); for (const n of ["centralmacatuba-mcp","centralmacatuba-mcp-worker"]) if (!names.includes(n)) throw new Error("Missing Agent Plugin MCP server: "+n);'
 
       - name: Create checksums
         shell: bash
