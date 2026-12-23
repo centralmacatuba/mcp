@@ -41,6 +41,16 @@ Ele não é um SDK de API: atua como uma camada de adaptação entre clientes MC
 
 O pacote está em desenvolvimento inicial. A implantação PHP existente permanece separada; a publicação deste pacote não altera automaticamente o servidor MCP em produção.
 
+## Listado em
+
+- [Serverdex](https://serverdex.io/server/io-qzz-centralmacatuba-mcp)
+- [Glama — connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp)
+- [Glama — server](https://glama.ai/mcp/servers/centralmacatuba/mcp)
+- [mcprush](https://mcprush.com/centralmacatuba/centralmacatuba-mcp)
+- [MCP Central](https://mcpcentral.io/servers/io.qzz.centralmacatuba/mcp)
+- [mcpservers.org](https://mcpservers.org/pt-BR/servers/docs-mcp-centralmacatuba-qzz-io)
+- [MCP Stat](https://mcpstat.com/connections/central-macatuba-mcp-100778)
+
 ## Projeto independente
 
 A Central Macatuba é desenvolvida por **Desenvolvedor EE (Dev EE)** e não possui relação, vínculo institucional ou afiliação com a Prefeitura Municipal de Macatuba.
