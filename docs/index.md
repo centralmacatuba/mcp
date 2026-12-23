@@ -44,3 +44,7 @@ O pacote está em desenvolvimento inicial. A implantação PHP existente permane
 ## Projeto independente
 
 A Central Macatuba é desenvolvida por **Desenvolvedor EE (Dev EE)** e não possui relação, vínculo institucional ou afiliação com a Prefeitura Municipal de Macatuba.
+
+<p style="text-align: center; margin-top: 2rem;">
+  <a href="https://serverdex.io/server/io-qzz-centralmacatuba-mcp?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="Central Macatuba - MCP — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+</p>
