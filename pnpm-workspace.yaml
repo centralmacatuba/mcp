@@ -6,4 +6,4 @@ minimumReleaseAgeExclude:
   - '@centralmacatuba/api@0.1.1'
 
 overrides:
-  'vite@5>esbuild': '0.25.12'
+  'vitepress>vite': '^6.4.6'
