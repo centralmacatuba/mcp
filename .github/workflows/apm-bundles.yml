@@ -103,7 +103,7 @@ jobs:
           cd "$RUNNER_TEMP/apm-bundles"
           sha256sum *.zip > SHA256SUMS.txt
 
-  - name: Attach bundles to the version release
+      - name: Attach bundles to the version release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
