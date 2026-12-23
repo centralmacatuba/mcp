@@ -81,7 +81,7 @@ Após a publicação no MCP Registry oficial, a descoberta por catálogos downst
 O repositório inclui um manifesto APM e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
 
 - `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package @centralmacatuba/mcp@0.1.2`, publicado no npm sobre o SDK `@centralmacatuba/api@0.1.1`.
-- `centralmacatuba-mcp-php`: implementação PHP de produção via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
+- `centralmacatuba-mcp-worker`: implementação de produção em Cloudflare Worker via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
 Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas implementações têm ferramentas sobrepostas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
 

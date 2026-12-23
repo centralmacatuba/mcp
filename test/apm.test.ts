@@ -33,7 +33,7 @@ describe("APM marketplace package", () => {
       args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.2", "centralmacatuba-mcp", "--transport", "stdio"]
     });
 
-    const remote = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp-php");
+    const remote = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp-worker");
     expect(remote).toMatchObject({
       registry: false,
       transport: "streamable-http",
@@ -70,7 +70,7 @@ describe("APM marketplace package", () => {
     for (const content of [readme, skill]) {
       expect(content).toContain("@centralmacatuba/api@0.1.1");
       expect(content).toContain("@centralmacatuba/mcp@0.1.2");
-      expect(content).toContain("centralmacatuba-mcp-php");
+      expect(content).toContain("centralmacatuba-mcp-worker");
     }
 
     expect(skill).toContain("two implementations");
