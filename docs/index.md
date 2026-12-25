@@ -47,6 +47,7 @@ O pacote está em desenvolvimento inicial. A implantação PHP existente permane
 - [Glama — connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp)
 - [Glama — server](https://glama.ai/mcp/servers/centralmacatuba/mcp)
 - [mcprush](https://mcprush.com/centralmacatuba/centralmacatuba-mcp)
+- [mcptry](https://mcptry.com/servers/io.qzz.centralmacatuba/mcp)
 - [MCP Central](https://mcpcentral.io/servers/io.qzz.centralmacatuba/mcp)
 - [mcpservers.org](https://mcpservers.org/pt-BR/servers/docs-mcp-centralmacatuba-qzz-io)
 - [MCP Stat](https://mcpstat.com/connections/central-macatuba-mcp-100778)
