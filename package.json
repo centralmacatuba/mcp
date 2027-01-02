@@ -95,7 +95,7 @@
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^22.19.0",
-    "pkg-pr-new": "0.0.95",
+    "pkg-pr-new": "0.0.96",
     "tsup": "^8.5.0",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
