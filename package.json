@@ -98,7 +98,7 @@
     "pkg-pr-new": "0.0.95",
     "tsup": "^8.5.0",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "vite": "^8.1.7",
     "vite-plugin-singlefile": "^2.3.0",
     "vitepress": "1.6.4",
